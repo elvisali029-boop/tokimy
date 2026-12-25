@@ -33,6 +33,7 @@ Tokimy pose une petite couche de widgets sur votre bureau. Choisissez une horlog
 - **Éditeur à la souris** : position, taille, police, couleur, opacité, ombre, profondeur, avec annulation
 - **Brouillons** : rien ne change sur le bureau sans « Appliquer » ; gardez autant de bureaux que vous voulez
 - **Couleurs du thème du shell** (Caelestia, pywal, wallust) par défaut, ou du fond d'écran, ajustées pour rester lisibles selon ce qu'il y a derrière chaque widget
+- **Fonds d'écran** : cherchez dans tout le catalogue de [Wallhaven](https://wallhaven.cc) depuis l'onglet *Fonds* (anime, paysages, 4K et plus, tendances ou au hasard), téléchargez avec une barre de progression, puis mettez n'importe quel fond de votre dossier en un clic
 - **Galerie de thèmes** montrés sur *votre* fond d'écran, et thèmes en un seul fichier `.tokimy` à partager
 - **Fait bon ménage avec l'existant** : modifiez ou masquez les widgets Quickshell déjà sur votre bureau
 - **Dans le menu des applications, mises à jour depuis l'interface** : plus de terminal après l'installation
@@ -172,6 +173,7 @@ Un thème ne contient que des réglages, jamais de code. Votre ville, votre fond
 | Météo style HUD | Les coordonnées de votre ville à wttr.in, ou seulement votre adresse IP si aucune ville n'est choisie (wttr.in devine alors où vous êtes) |
 | GitHub style HUD | Une requête fixe via votre connexion `gh`, ou votre nom public si `gh` n'est pas configuré. L'activité récente ne montre que les projets publics, sauf si vous activez *Projets privés* |
 | GIF 7TV | Vos recherches, à 7tv.io |
+| Fonds d'écran | Vos recherches et filtres, vers wallhaven.cc, sans compte. Seuls les fonds tous publics (SFW) sont montrés. Les téléchargements vont dans votre dossier de fonds (celui de Caelestia, ou `Images/Wallpapers`) |
 | Sorties anime | Vos recherches et les titres suivis, vers AniList |
 | Paroles | Rien tant qu'elles ne sont pas activées, puis le titre, l'artiste, l'album et la durée de ce qui joue, vers LRCLIB. Rien si vous avez votre propre fichier `.lrc` |
 | Galerie et mises à jour | Téléchargées depuis GitHub. Partager un thème envoie son contenu, textes compris |

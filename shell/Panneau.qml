@@ -46,7 +46,7 @@ Rectangle {
         anchors { left: tete.left; top: tete.bottom; topMargin: 14 }
         spacing: 5
         Repeater {
-            model: [["widgets", "Widgets"], ["brouillons", Tokimy.tr("Brouillons", "Drafts")], ["themes", Tokimy.tr("Thèmes", "Themes")], ["existants", Tokimy.tr("Déjà là", "Existing")], ["reglages", Installation.disponibles > 0 ? "•" : "", "settings"]]
+            model: [["widgets", "Widgets"], ["brouillons", Tokimy.tr("Brouillons", "Drafts")], ["themes", Tokimy.tr("Thèmes", "Themes")], ["existants", Tokimy.tr("Déjà là", "Existing")], ["fonds", Tokimy.tr("Fonds", "Wallpapers")], ["reglages", Installation.disponibles > 0 ? "•" : "", "settings"]]
             Btn { required property var modelData; implicitWidth: contenu + 20; texte: modelData[1]; icone: modelData[2] ?? ""; actif: p.onglet === modelData[0]; onClic: p.onglet = modelData[0] }
         }
     }
@@ -706,6 +706,14 @@ Rectangle {
             }
 
             // ---------- Réglages ----------
+            // ---------- Fonds d'écran ----------
+            Loader {
+                active: p.onglet === "fonds"
+                visible: active
+                width: vue.width
+                sourceComponent: PageFonds { width: vue.width }
+            }
+
             Column {
                 visible: p.onglet === "reglages"
                 width: parent.width

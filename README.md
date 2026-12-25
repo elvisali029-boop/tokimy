@@ -33,6 +33,7 @@ Tokimy is a small, friendly widget layer for your desktop. Pick a clock, drop a 
 - **Mouse editor**: position, size, font, color, opacity, shadow, depth, with undo
 - **Drafts**: nothing touches your desktop until you click *Apply*; keep as many layouts as you like
 - **Colors from your shell's theme** (Caelestia, pywal, wallust) by default, or from your wallpaper, adjusted to stay readable over whatever is behind each widget
+- **Wallpapers**: search the whole [Wallhaven](https://wallhaven.cc) catalog from the *Wallpapers* tab (anime, scenery, 4K and up, trending or random), download with a progress bar, then set any wallpaper from your folder in one click
 - **Theme gallery** previewed on *your* wallpaper, and one-file `.tokimy` themes to share
 - **Plays well with what you have**: edit or hide the Quickshell widgets already on your desktop
 - **App menu entry and in-app updates**: no terminal needed after installing
@@ -169,6 +170,7 @@ A theme only holds settings, never code. Your city, wallpaper, images, commands,
 | HUD-style weather | Your city's coordinates to wttr.in, or nothing but your IP address if no city is set (wttr.in then guesses where you are) |
 | HUD-style GitHub | A fixed query through your `gh` login, or your public username if `gh` is not set up. Recent activity only lists public projects unless you turn on *Private projects* |
 | 7TV GIFs | Your searches, to 7tv.io |
+| Wallpapers | Your searches and filters, to wallhaven.cc, without an account. Only all-ages (SFW) wallpapers are shown. Downloads go to your wallpaper folder (Caelestia's, or `Pictures/Wallpapers`) |
 | Upcoming anime | Your searches and followed titles, to AniList |
 | Lyrics | Nothing until you turn them on, then the title, artist, album and length of what is playing, to LRCLIB. Nothing if you have your own `.lrc` file |
 | Gallery and updates | Downloaded from GitHub. Sharing a theme sends its content, texts included |
