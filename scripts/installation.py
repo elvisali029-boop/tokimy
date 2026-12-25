@@ -3,7 +3,7 @@
 
 installation.py verifier    -> version installée, mises à jour disponibles (git fetch)
 installation.py appliquer   -> git pull --ff-only
-installation.py modele      -> effet de profondeur prêt ou non
+installation.py modele      -> effet de profondeur prêt ou non, et les modèles (voir modeles.py)
 
 Tokimy installé avec git clone se met à jour lui-même. Une copie modifiée à la main
 n'est jamais écrasée : la mise à jour est alors refusée, avec la raison.
@@ -15,7 +15,6 @@ import sys
 from pathlib import Path
 
 ICI = Path(__file__).resolve().parent.parent
-DONNEES = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "tokimy"
 
 
 def git(*args, delai=20):
@@ -75,10 +74,8 @@ def relancer():
 
 
 def modele():
-    moteur = DONNEES / "venv" / "bin" / "python"
-    poids = DONNEES / "isnet-general-use.onnx"
-    return {"pret": moteur.exists() and poids.exists() and poids.stat().st_size > 100_000_000,
-            "moteur": moteur.exists(), "modele": poids.exists()}
+    import modeles
+    return {"pret": modeles.actif() is not None} | modeles.liste()
 
 
 def main():

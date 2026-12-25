@@ -16,9 +16,12 @@ Singleton {
     property var maj: null          // { git, version, date, derriere, nouveautes, local, erreur }
     property bool enCours: false
     property string resultat: ""    // après « Mettre à jour » : ok, local, diverge, reseau, pull…
-    property var modele: null       // { pret }
-    property bool telechargement: false
-    property bool echecModele: false
+    property var modele: null       // { pret, moteur, actif, modeles: [{ id, octets, installe, reprise }] }
+    property string telechargement: "" // modèle en cours de téléchargement
+    property string etape: ""          // "moteur" (installation de onnxruntime) puis "modele"
+    property real recu: 0
+    property real total: 0
+    property string echecModele: ""    // reseau, abime, moteur, disque…
     property string signale: ""
     readonly property int disponibles: maj?.derriere ?? 0
 
@@ -114,20 +117,61 @@ Singleton {
     function verifierModele(): void {
         etatModele.lancer("modele", v => { i.modele = v; });
     }
+    // Une ligne JSON par étape : on suit la progression en direct
     Process {
         id: profondeur
-        command: ["bash", `${i.racine}/tokimy`, "setup-depth"]
+        property string ident: ""
+        property bool fini: false
+        stdout: SplitParser {
+            onRead: l => {
+                let v;
+                try { v = JSON.parse(l); } catch (e) { return; }
+                if (v.etape) {
+                    i.etape = v.etape;
+                    i.recu = v.recu ?? 0;
+                    i.total = v.total ?? 0;
+                } else if (v.ok !== undefined) {
+                    profondeur.fini = true;
+                    i.echecModele = v.ok ? "" : (v.erreur || "reseau");
+                }
+            }
+        }
         onExited: code => {
-            i.telechargement = false;
-            i.echecModele = code !== 0;
+            // Arrêté par « Annuler » : pas d'erreur, le début reste pour reprendre
+            if (!profondeur.fini && code !== 0 && !i.annule)
+                i.echecModele = "reseau";
+            i.telechargement = "";
+            i.etape = "";
             i.verifierModele();
         }
     }
-    function telechargerModele(): void {
+    property bool annule: false
+    function telechargerModele(ident: string): void {
         if (profondeur.running)
             return;
-        echecModele = false;
-        telechargement = true;
+        echecModele = "";
+        annule = false;
+        recu = 0;
+        total = 0;
+        telechargement = ident;
+        profondeur.fini = false;
+        profondeur.command = ["python3", `${racine}/scripts/modeles.py`, "telecharger", ident];
         profondeur.running = true;
+    }
+    function annulerTelechargement(): void {
+        annule = true;
+        profondeur.running = false;
+    }
+    Process {
+        id: reglageModele
+        onExited: i.verifierModele()
+    }
+    function choisirModele(ident: string): void {
+        reglageModele.command = ["python3", `${racine}/scripts/modeles.py`, "choisir", ident];
+        reglageModele.running = true;
+    }
+    function supprimerModele(ident: string): void {
+        reglageModele.command = ["python3", `${racine}/scripts/modeles.py`, "supprimer", ident];
+        reglageModele.running = true;
     }
 }

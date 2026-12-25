@@ -4,8 +4,6 @@ set -euo pipefail
 ici="$(dirname "$(readlink -f "$0")")"
 donnees="${XDG_DATA_HOME:-$HOME/.local/share}/tokimy"
 config="${TOKIMY_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/tokimy/config.json}"
-modele_url="https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx"
-modele_md5="fc16ebd8b0c10d971d3513d564d01e29"
 
 liste="$(dirname "$config")/masquer"                      # configs Quickshell à masquer, une par ligne
 masques="${XDG_RUNTIME_DIR:-/tmp}/tokimy-masques-$UID"    # celles que Tokimy a arrêtées et doit relancer
@@ -119,7 +117,7 @@ Usage : tokimy <commande>
   edit                  ouvrir ou fermer l'éditeur
   export <fichier>      enregistrer le thème actuel (.tokimy)
   import <fichier>      appliquer un thème (remplace les widgets actuels)
-  setup-depth           installer l'effet de profondeur (environ 171 Mo + dépendances)
+  setup-depth [modèle]  installer l'effet de profondeur (171 Mo par défaut ; voir Réglages pour les autres)
   autostart [on|off]    démarrer Tokimy avec la session (sans argument : voir l'état)
   installer             ajouter Tokimy au menu des applications et la commande tokimy
   desinstaller          les retirer (vos réglages et thèmes sont gardés)
@@ -321,16 +319,9 @@ case "${1:-aide}" in
             python3 "$ici/scripts/theme.py" importer "$config" "$f"
         fi ;;
     setup-depth)
-        mkdir -p "$donnees"
-        [[ -x $donnees/venv/bin/python ]] || python3 -m venv "$donnees/venv"
-        "$donnees/venv/bin/python" -c 'import onnxruntime, PIL, numpy' 2>/dev/null ||
-            "$donnees/venv/bin/python" -m pip install onnxruntime pillow numpy
-        if ! echo "$modele_md5  $donnees/isnet-general-use.onnx" | md5sum -c --status 2>/dev/null; then
-            curl -L --fail -o "$donnees/modele.tmp" "$modele_url"
-            echo "$modele_md5  $donnees/modele.tmp" | md5sum -c --status || { rm -f "$donnees/modele.tmp"; echo "Téléchargement abîmé, réessayez." >&2; exit 1; }
-            mv "$donnees/modele.tmp" "$donnees/isnet-general-use.onnx"
-        fi
-        echo "Profondeur prête. Relancez Tokimy : tokimy stop; tokimy start" ;;
+        # Modèle au choix : isnet-general-use (par défaut), isnet-anime, birefnet-lite, birefnet, u2net, silueta, u2netp
+        python3 "$ici/scripts/modeles.py" telecharger "${2:-isnet-general-use}" --terminal
+        echo "Relancez Tokimy : tokimy stop; tokimy start" ;;
     status)
         etat() { if "${@:2}" >/dev/null 2>&1; then echo "ok      $1"; else echo "manque  $1"; fi; }
         etat "quickshell" command -v qs
@@ -338,7 +329,7 @@ case "${1:-aide}" in
         etat "agenda : python-icalendar, python-dateutil (facultatif)" python3 -c 'import icalendar, dateutil'
         etat "police Material Symbols Rounded" bash -c 'fc-list | grep "Material Symbols Rounded"'
         etat "profondeur : moteur" "$donnees/venv/bin/python" -c 'import onnxruntime, PIL, numpy'
-        etat "profondeur : modèle" test -s "$donnees/isnet-general-use.onnx"
+        etat "profondeur : modèle" python3 "$ici/scripts/modeles.py" pret
         if [[ -f $demarrage ]]; then echo "ok      démarrage avec la session"; else echo "non     démarrage avec la session (tokimy autostart on)"; fi
         if tourne; then echo "Tokimy tourne"; else echo "Tokimy est arrêté"; fi ;;
     -h|--help|help|aide) aide ;;

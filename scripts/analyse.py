@@ -14,9 +14,9 @@ from pathlib import Path
 
 from PIL import Image
 
-DONNEES = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "tokimy"
+import modeles
+
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "tokimy"
-MODELE = DONNEES / "isnet-general-use.onnx"
 GL, GH = 64, 36
 
 
@@ -42,17 +42,21 @@ def palette(img):
     return ["#%02x%02x%02x" % tuple(round(v / poids[i]) for v in somme[i]) for i in choix] or ["#b8c4d0"]
 
 
-def detourer(img):
+def detourer(img, m):
     import numpy as np
     import onnxruntime as ort
     from PIL import ImageDraw
 
     opts = ort.SessionOptions()
     opts.intra_op_num_threads = max(1, (os.cpu_count() or 2) // 2)
-    sess = ort.InferenceSession(str(MODELE), opts, providers=["CPUExecutionProvider"])
-    x = np.asarray(img.resize((1024, 1024), Image.LANCZOS), dtype=np.float32)
-    x = (x / max(x.max(), 1e-6) - 0.5).transpose(2, 0, 1)[None]
-    out = sess.run(None, {sess.get_inputs()[0].name: x})[0][0, 0]
+    sess = ort.InferenceSession(m["chemin"], opts, providers=["CPUExecutionProvider"])
+    # Entrée et sortie propres à chaque modèle (voir modeles.py)
+    x = np.asarray(img.resize((m["cote"], m["cote"]), Image.LANCZOS), dtype=np.float32)
+    x = x / max(x.max(), 1e-6)
+    x = ((x - np.array(m["moyenne"], dtype=np.float32)) / np.array(m["ecart"], dtype=np.float32)).transpose(2, 0, 1)[None]
+    out = sess.run(None, {sess.get_inputs()[0].name: x.astype(np.float32)})[0][0, 0]
+    if m.get("sigmoide"):
+        out = 1 / (1 + np.exp(-out))
     out = (out - out.min()) / max(out.max() - out.min(), 1e-6)
     masque = Image.fromarray((out * 255).astype(np.uint8)).resize(img.size, Image.LANCZOS)
     alpha = np.clip((np.asarray(masque, dtype=np.float32) / 255 - 0.05) / 0.35, 0, 1)
@@ -84,17 +88,19 @@ def main():
                       "luma": [round(v / 255, 2) for v in img.convert("L").resize((GL, GH), Image.BOX).tobytes()],
                       "anime": anime}), flush=True)
 
-    if not MODELE.exists():
+    m = modeles.actif()
+    if m is None:
         return
     if anime:
         print(json.dumps({"decoupe": "", "masque": []}), flush=True)
         return
     st = src.stat()
-    cle = hashlib.sha256(f"{src}:{st.st_mtime_ns}:{st.st_size}:v1".encode()).hexdigest()[:24]
+    autre = "" if m["id"] == modeles.DEFAUT else f":{m['id']}"  # le modèle d'origine garde ses détourages en cache
+    cle = hashlib.sha256(f"{src}:{st.st_mtime_ns}:{st.st_size}{autre}:v1".encode()).hexdigest()[:24]
     png, vide = CACHE / f"{cle}.png", CACHE / f"{cle}.vide"
     if not png.exists() and not vide.exists():
         CACHE.mkdir(parents=True, exist_ok=True)
-        sujet = detourer(img)
+        sujet = detourer(img, m)
         if sujet is None:
             vide.touch()
         else:

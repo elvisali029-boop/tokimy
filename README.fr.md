@@ -57,7 +57,7 @@ cd tokimy
 
 Ensuite, ouvrez **Tokimy** depuis le menu des applications. Clic droit : afficher ou masquer les widgets.
 
-- **Effet de profondeur** : téléchargez le modèle de détourage depuis *Réglages › Effet de profondeur* (environ 171 Mo et quelques paquets Python), ou avec `./tokimy setup-depth`. Tout se fait sur votre ordinateur.
+- **Effet de profondeur** : choisissez un modèle de détourage dans *Réglages › Effet de profondeur* et téléchargez-le de là, avec une barre de progression (un téléchargement coupé reprend où il en était). *Polyvalent* (171 Mo) convient à la plupart des fonds, *Anime* est fait pour les personnages d'anime, *BiRefNet* donne des contours plus fins, et des modèles légers existent pour les petits ordinateurs. Ou avec `./tokimy setup-depth [modèle]`. Tout se fait sur votre ordinateur.
 - **Mises à jour** : Tokimy les cherche sur GitHub toutes les 6 h, prévient par une notification, et les installe en un clic depuis *Réglages › Tokimy*. Il n'écrase jamais des fichiers modifiés à la main.
 - **Au démarrage** : activez *Démarrer avec la session* dans *Réglages* (ou lancez `tokimy autostart on`). Tokimy s'ajoute au dossier standard `~/.config/autostart`, que lancent les sessions uwsm, GNOME et KDE ; si vous lancez Hyprland sans uwsm, ajoutez plutôt `exec-once = tokimy start` à la configuration de Hyprland. Associez `tokimy basculer` à un raccourci clavier si vous voulez.
 - **Retirer du menu** : `./tokimy desinstaller`. Vos réglages et thèmes sont gardés.
