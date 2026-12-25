@@ -37,7 +37,7 @@ Item {
             const t = Tokimy.nuance(Tokimy.accent, 0.7, 0.36);
             return Qt.rgba(t.r, t.g, t.b, Math.min(0.88, 0.55 * f));
         }
-        return texteClair ? Qt.rgba(0.08, 0.08, 0.1, 0.16 * f * f) : Qt.rgba(1, 1, 1, 0.3 * f);
+        return texteClair ? Qt.rgba(0.08, 0.08, 0.1, 0.24 * f) : Qt.rgba(1, 1, 1, 0.34 * f);
     }
 
     RectangularShadow {
@@ -65,7 +65,8 @@ Item {
             y: c.bord - c.place.y
             width: c.place.width
             height: c.place.height
-            source: c.flou ? `file://${Tokimy.fond}` : ""
+            // chemin encodé : un « # » ou un « ? » dans le nom du fichier ne coupe pas l'adresse
+            source: c.flou ? `file://${Tokimy.fond.split("/").map(encodeURIComponent).join("/")}` : ""
             sourceSize.width: 1280 // flouté de toute façon : inutile de charger plus
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
