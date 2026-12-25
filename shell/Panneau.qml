@@ -20,6 +20,7 @@ Rectangle {
     component Titre: Txt { color: "#f2f2f5"; font { family: "Rubik"; pixelSize: 15; weight: Font.DemiBold } }
     component Note: Txt { width: parent?.width ?? 0; wrapMode: Text.Wrap; color: "#a9abb5"; font { family: "Rubik"; pixelSize: 13 } }
 
+
     MouseArea { anchors.fill: parent; onWheel: e => e.accepted = true }
 
     Item {
@@ -794,19 +795,19 @@ Rectangle {
                 Titre { text: Tokimy.tr("Effet de profondeur", "Depth effect") }
                 Note {
                     Component.onCompleted: Installation.verifierModele()
-                    text: Installation.modele?.pret ? Tokimy.tr("Modèle de détourage installé : le sujet du fond d'écran peut passer devant les widgets.", "Cutout model installed: the wallpaper's subject can pass in front of widgets.")
-                        : Tokimy.tr("Pour que le sujet du fond d'écran passe devant les widgets, téléchargez le modèle de détourage (171 Mo, plus quelques dépendances Python). Tout reste sur l'ordinateur.", "To let the wallpaper's subject pass in front of widgets, download the cutout model (171 MB, plus a few Python packages). Everything stays on your computer.")
+                    text: Installation.modele?.pret ? Tokimy.tr("Le sujet du fond d'écran peut passer devant les widgets. Changez de modèle selon vos fonds : tout reste sur l'ordinateur.", "The wallpaper's subject can pass in front of widgets. Pick the model that suits your wallpapers: everything stays on your computer.")
+                        : Tokimy.tr("Pour que le sujet du fond d'écran passe devant les widgets, téléchargez un modèle de détourage (plus quelques dépendances Python la première fois). Tout reste sur l'ordinateur.", "To let the wallpaper's subject pass in front of widgets, download a cutout model (plus a few Python packages the first time). Everything stays on your computer.")
                 }
-                Btn {
-                    visible: Installation.modele !== null && !Installation.modele.pret
-                    icone: "download"
-                    texte: Installation.telechargement ? Tokimy.tr("Téléchargement… (quelques minutes)", "Downloading… (a few minutes)") : Tokimy.tr("Télécharger le modèle", "Download the model")
-                    enabled: !Installation.telechargement
-                    onClic: Installation.telechargerModele()
+                Repeater {
+                    model: Installation.modele?.modeles ?? []
+                    LigneModele { required property var modelData; m: modelData; width: vue.width }
                 }
                 Note {
-                    visible: Installation.echecModele
-                    text: Tokimy.tr("Le téléchargement a échoué. Vérifiez la connexion, puis réessayez.", "The download failed. Check your connection, then try again.")
+                    visible: Installation.echecModele !== ""
+                    text: Installation.echecModele === "abime" ? Tokimy.tr("Le fichier reçu est abîmé : il a été effacé. Réessayez.", "The downloaded file was damaged and has been deleted. Try again.")
+                        : Installation.echecModele === "moteur" ? Tokimy.tr("Impossible d'installer onnxruntime. Vérifiez que python-pip et le module venv sont présents.", "Could not install onnxruntime. Check that python-pip and the venv module are available.")
+                        : Installation.echecModele === "disque" ? Tokimy.tr("Impossible d'écrire le modèle : vérifiez la place libre.", "Could not write the model: check your free space.")
+                        : Tokimy.tr("Le téléchargement s'est arrêté. Vérifiez la connexion : il reprendra où il en était.", "The download stopped. Check your connection: it will resume where it left off.")
                 }
 
                 Titre { text: Tokimy.tr("Ville de la météo", "Weather city") }

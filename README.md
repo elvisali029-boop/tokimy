@@ -57,7 +57,7 @@ cd tokimy
 
 From now on, open **Tokimy** from your app launcher. Right-click it to show or hide the widgets.
 
-- **Depth effect**: download the cutout model from *Settings › Depth effect* (about 171 MB plus a few Python packages), or run `./tokimy setup-depth`. Everything runs on your computer.
+- **Depth effect**: pick a cutout model in *Settings › Depth effect* and download it there, with a progress bar (a stopped download resumes where it left off). *All-round* (171 MB) suits most wallpapers, *Anime* is made for anime characters, *BiRefNet* gives finer edges, and lighter ones exist for small computers. Or run `./tokimy setup-depth [model]`. Everything runs on your computer.
 - **Updates**: Tokimy checks GitHub every 6 hours, sends a notification, and installs in one click from *Settings › Tokimy*. It never overwrites files you edited by hand.
 - **Autostart**: turn on *Start with the session* in *Settings* (or run `tokimy autostart on`). It adds Tokimy to the standard `~/.config/autostart` folder, which uwsm, GNOME and KDE sessions run; if you start Hyprland without uwsm, add `exec-once = tokimy start` to your Hyprland config instead. Bind `tokimy basculer` (toggle) to a key if you like.
 - **Uninstall from the menu**: `./tokimy desinstaller`. Your settings and themes are kept.

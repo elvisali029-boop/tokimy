@@ -596,10 +596,26 @@ Singleton {
     }
     Process {
         running: true
-        command: ["test", "-x", `${r.donnees}/venv/bin/python`, "-a", "-s", `${r.donnees}/isnet-general-use.onnx`]
+        command: ["python3", `${r.scripts}/modeles.py`, "pret"]
         onExited: code => {
             r.profondeurInstallee = code === 0;
             r.pret = true;
+        }
+    }
+    // Modèle de détourage téléchargé, changé ou supprimé dans les Réglages : on détoure à nouveau
+    property string modeleVu: ""
+    Connections {
+        target: Installation
+        function onModeleChanged(): void {
+            const m = Installation.modele;
+            if (!m)
+                return;
+            const avant = r.modeleVu;
+            r.modeleVu = m.actif ?? "";
+            if ((m.pret === true) !== r.profondeurInstallee || (avant !== "" && avant !== r.modeleVu)) {
+                r.profondeurInstallee = m.pret === true;
+                r.analyser();
+            }
         }
     }
     property bool pret: false
