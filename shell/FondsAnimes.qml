@@ -1,4 +1,4 @@
-// Fonds animés : vidéos libres de Wikimedia Commons à chercher et télécharger (onglet Fonds, « Animés »)
+// Fonds animés : vidéos libres de Wikimedia Commons à chercher, télécharger et mettre en fond (onglet Fonds, « Animés »)
 pragma Singleton
 
 import QtQuick
@@ -129,6 +129,38 @@ Singleton {
             }
         }
     }
+    // ---------- Mettre une vidéo en fond (mpvpaper) ----------
+    property string application: ""   // "", "cours", "ok", "outil", "lecture", "erreur"
+    property string appliquant: ""
+
+    function appliquer(chemin: string): void {
+        if (pose.running || !chemin)
+            return;
+        application = "cours";
+        appliquant = chemin;
+        pose.command = ["python3", script, "appliquer", chemin];
+        pose.running = true;
+    }
+    function arreter(): void {
+        if (pose.running)
+            return;
+        application = "cours";
+        appliquant = "";
+        pose.command = ["python3", script, "arreter"];
+        pose.running = true;
+    }
+    Process {
+        id: pose
+        stdout: StdioCollector {
+            id: sortiePose
+            onStreamFinished: {
+                let v = null;
+                try { v = JSON.parse(sortiePose.text); } catch (e) {}
+                a.application = v?.ok ? "ok" : ["outil", "lecture"].includes(v?.erreur) ? v.erreur : "erreur";
+            }
+        }
+    }
+
     function ouvrirDossier(): void {
         if (dossier)
             Quickshell.execDetached(["sh", "-c", 'mkdir -p "$1" && exec xdg-open "$1"', "sh", dossier]);

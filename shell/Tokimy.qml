@@ -614,7 +614,11 @@ Singleton {
     property string decoupe: ""
     property real fondRatio: 16 / 9
     property var luma: []
-    property bool fondAnime: false // GIF ou WebP animé : pas de détourage
+    property bool fondAnime: false // GIF, WebP animé ou vidéo : pas de détourage
+    // Vidéo jouée par mpvpaper (fonds animés) ; fondFixe en est une image, pour les aperçus
+    readonly property bool fondVideo: /\.(mp4|webm|mkv|mov|m4v|ogv)$/i.test(fond)
+    property string imageVideo: ""
+    readonly property string fondFixe: fondVideo ? imageVideo : fond
     property var masque: [] // part du sujet dans chaque case, même grille que luma
     property int gl: 1
     property int gh: 1
@@ -627,6 +631,11 @@ Singleton {
         running: true
         command: ["bash", `${r.scripts}/fond.sh`]
         stdout: SplitParser { onRead: l => r.fondTrouve = l }
+    }
+    // Le fond animé de la dernière session revient au démarrage (rien s'il n'y en avait pas)
+    Process {
+        running: true
+        command: ["python3", `${r.scripts}/fondsanimes.py`, "reprendre"]
     }
     Process {
         running: true
@@ -677,6 +686,7 @@ Singleton {
                     r.palette = v.palette;
                     r.luma = v.luma;
                     r.fondAnime = v.anime === true;
+                    r.imageVideo = v.video === true ? v.image ?? "" : "";
                 }
                 if (v.decoupe !== undefined) {
                     r.masque = v.masque;

@@ -1,4 +1,4 @@
-// Onglet Fonds, partie « Animés » : vidéos libres de Wikimedia Commons, puis ses fonds animés
+// Onglet Fonds, partie « Animés » : vidéos libres de Wikimedia Commons, puis ses fonds animés à poser
 import QtQuick
 
 Column {
@@ -131,7 +131,7 @@ Column {
                     color: "#7fd3ad"
                     Icone { anchors.centerIn: parent; text: "check"; font.pixelSize: 17; color: "#10241b" }
                 }
-                // Au survol : le titre, l'auteur et la licence, et télécharger
+                // Au survol : le titre, l'auteur et la licence, et télécharger ou mettre en fond
                 Rectangle {
                     anchors.fill: parent
                     color: "#b3000000"
@@ -150,12 +150,12 @@ Column {
                         texte: Tokimy.tr("Télécharger", "Download")
                         onClic: FondsAnimes.telecharger(tuile.modelData.id)
                     }
-                    Txt {
+                    Btn {
                         anchors.centerIn: parent
                         visible: !tuile.enCours && tuile.pret
-                        text: Tokimy.tr("Dans « Mes fonds animés »", "In “My live wallpapers”")
-                        color: "#7fd3ad"
-                        font { family: "Rubik"; pixelSize: 13; weight: Font.Medium }
+                        icone: "wallpaper"
+                        texte: Tokimy.tr("Mettre en fond", "Set as wallpaper")
+                        onClic: FondsAnimes.appliquer(tuile.modelData.chemin)
                     }
                     Column {
                         visible: tuile.enCours
@@ -232,6 +232,24 @@ Column {
         Btn { id: dossierBtn; icone: "folder_open"; texte: Tokimy.tr("Ouvrir", "Open"); onClic: FondsAnimes.ouvrirDossier() }
     }
     Note {
+        visible: FondsAnimes.application !== "" && FondsAnimes.application !== "ok"
+        text: FondsAnimes.application === "cours" ? Tokimy.tr("Changement du fond…", "Changing the wallpaper…")
+            : FondsAnimes.application === "outil" ? Tokimy.tr("Il faut mpvpaper pour jouer une vidéo en fond : installez le paquet mpvpaper, puis réessayez.", "mpvpaper is needed to play a video as wallpaper: install the mpvpaper package, then try again.")
+            : FondsAnimes.application === "lecture" ? Tokimy.tr("mpvpaper n'a pas pu lire cette vidéo.", "mpvpaper could not play this video.")
+            : Tokimy.tr("Le fond n'a pas pu être changé.", "The wallpaper could not be changed.")
+    }
+    Row {
+        visible: Tokimy.fondVideo
+        width: pa.width
+        spacing: 8
+        Note {
+            width: pa.width - arret.width - 8
+            anchors.verticalCenter: parent.verticalCenter
+            text: Tokimy.tr("Un fond animé est posé. Il se met en pause quand une fenêtre plein écran le cache.", "A live wallpaper is on. It pauses when a fullscreen window covers it.")
+        }
+        Btn { id: arret; icone: "stop_circle"; texte: Tokimy.tr("Arrêter", "Stop"); enabled: FondsAnimes.application !== "cours"; onClic: FondsAnimes.arreter() }
+    }
+    Note {
         visible: !FondsAnimes.listeEnCours && FondsAnimes.total === 0
         text: Tokimy.tr("Aucune vidéo pour l'instant : téléchargez-en une ci-dessus, ou déposez vos vidéos (mp4, webm…) dans ce dossier.", "No video yet: download one above, or drop your own videos (mp4, webm…) in this folder.")
     }
@@ -244,13 +262,15 @@ Column {
             Rectangle {
                 id: mien
                 required property var modelData
+                readonly property bool actuel: Tokimy.fond === modelData.chemin
                 width: (pa.width - 12) / 3
                 height: width * 9 / 16
                 radius: 10
                 color: "#24262c"
                 clip: true
+                border { width: actuel ? 2 : 0; color: "#7fd3ad" }
                 Image {
-                    anchors.fill: parent
+                    anchors { fill: parent; margins: mien.actuel ? 2 : 0 }
                     visible: mien.modelData.miniature !== ""
                     source: mien.modelData.miniature ? `file://${mien.modelData.miniature}` : ""
                     fillMode: Image.PreserveAspectCrop
@@ -262,6 +282,19 @@ Column {
                     text: "movie"
                     color: "#f2f2f5"
                     font.pixelSize: 16
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    color: survolMien.containsMouse && !mien.actuel ? "#55000000" : "transparent"
+                    Icone { visible: survolMien.containsMouse && !mien.actuel; anchors.centerIn: parent; text: "wallpaper"; font.pixelSize: 24; color: "#f2f2f5" }
+                }
+                MouseArea {
+                    id: survolMien
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: FondsAnimes.appliquer(mien.modelData.chemin)
                 }
             }
         }

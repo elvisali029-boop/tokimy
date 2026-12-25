@@ -35,7 +35,7 @@ Tokimy pose une petite couche de widgets sur votre bureau. Choisissez une horlog
 - **Brouillons** : rien ne change sur le bureau sans « Appliquer » ; gardez autant de bureaux que vous voulez
 - **Couleurs du thème du shell** (Caelestia, pywal, wallust) par défaut, ou du fond d'écran, ajustées pour rester lisibles selon ce qu'il y a derrière chaque widget
 - **Fonds d'écran** : cherchez dans tout le catalogue de [Wallhaven](https://wallhaven.cc) depuis l'onglet *Fonds* (anime, paysages, 4K et plus, tendances ou au hasard), téléchargez avec une barre de progression, puis mettez n'importe quel fond de votre dossier en un clic
-- **Fonds animés** : dans *Fonds › Animés*, parcourez des vidéos en boucle sous licence libre venues de [Wikimedia Commons](https://commons.wikimedia.org) par thème (espace, aurores, ciel, couchers de soleil, mer, pluie et orage, neige, ville, feu, fractales…) ou cherchez-les, en Full HD ou en 4K, et téléchargez-les avec une barre de progression dans `Vidéos/Wallpapers`
+- **Fonds animés** : dans *Fonds › Animés*, parcourez des vidéos en boucle sous licence libre venues de [Wikimedia Commons](https://commons.wikimedia.org) par thème (espace, aurores, ciel, couchers de soleil, mer, pluie et orage, neige, ville, feu, fractales…) ou cherchez-les, en Full HD ou en 4K, et téléchargez-les avec une barre de progression dans `Vidéos/Wallpapers`. Un clic met une vidéo en fond d'écran (avec [mpvpaper](https://github.com/GhostNaN/mpvpaper)) : elle tourne en boucle, sans le son, sous les widgets, se met en pause quand une fenêtre plein écran la cache, et revient à la session suivante
 - **Galerie de thèmes** montrés sur *votre* fond d'écran, et thèmes en un seul fichier `.tokimy` à partager
 - **Fait bon ménage avec l'existant** : modifiez ou masquez les widgets Quickshell déjà sur votre bureau
 - **Dans le menu des applications, mises à jour depuis l'interface** : plus de terminal après l'installation
@@ -48,7 +48,7 @@ Tokimy pose une petite couche de widgets sur votre bureau. Choisissez une horlog
 
 ## Installer
 
-Il faut **Hyprland**, **[Quickshell](https://quickshell.org) 0.3 ou plus**, **Python 3** avec **Pillow**, et les polices **Rubik** et **Material Symbols Rounded**. Le widget Agenda utilise aussi `python-icalendar` et `python-dateutil`.
+Il faut **Hyprland**, **[Quickshell](https://quickshell.org) 0.3 ou plus**, **Python 3** avec **Pillow**, et les polices **Rubik** et **Material Symbols Rounded**. Le widget Agenda utilise aussi `python-icalendar` et `python-dateutil`. Les fonds animés utilisent `mpvpaper` et `ffmpeg`.
 
 ```sh
 git clone https://github.com/elvisali029-boop/tokimy.git
@@ -155,7 +155,7 @@ Par défaut, les widgets prennent le **thème de couleurs du shell** : celui de 
 
 Le fond d'écran est détecté avec Caelestia, awww/swww et hyprpaper. Sinon, indiquez l'image dans *Réglages*.
 
-**Les fonds animés** (GIF ou WebP, joués par Caelestia ou awww) marchent aussi : les widgets restent par-dessus pendant que le fond bouge, et l'éditeur le joue aussi. L'effet de profondeur demande une image fixe : il est coupé sur un fond animé.
+**Les fonds animés** (GIF ou WebP joués par Caelestia ou awww, ou une vidéo posée depuis *Fonds › Animés*) marchent aussi : les widgets restent par-dessus pendant que le fond bouge, et l'éditeur le joue aussi. L'effet de profondeur demande une image fixe : il est coupé sur un fond animé.
 
 ## Thèmes et galerie
 
