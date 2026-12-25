@@ -23,7 +23,7 @@ Rectangle {
         sourceSize.width: 960
         asynchronous: true
     }
-    Fond { source: Tokimy.fond ? `file://${Tokimy.fond.split("/").map(encodeURIComponent).join("/")}` : "" }
+    Fond { source: Tokimy.fondFixe ? `file://${Tokimy.fondFixe.split("/").map(encodeURIComponent).join("/")}` : "" }
     Fond { z: 2; source: Tokimy.decoupe ? `file://${Tokimy.decoupe}` : "" }
     Repeater {
         id: repetiteur

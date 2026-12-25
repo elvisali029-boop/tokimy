@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Analyse un fond d'écran. Écrit une ou deux lignes JSON :
-1. tout de suite : {"ratio", "gl", "gh", "luma": [...], "palette": ["#rrggbb", ...], "anime": bool}
+1. tout de suite : {"ratio", "gl", "gh", "luma": [...], "palette": ["#rrggbb", ...], "anime": bool,
+   "video": bool, "image": "<image fixe du fond>"}
 2. si la profondeur est installée : {"decoupe": "<png du sujet, ou vide>", "masque": [...]}
-Un fond animé (GIF, WebP) n'est pas détouré : un sujet figé resterait posé sur l'animation.
+Un fond animé (GIF, WebP, vidéo) n'est pas détouré : un sujet figé resterait posé sur l'animation.
+Pour une vidéo, couleurs et clarté viennent d'une de ses images (tirée par ffmpeg).
 Le résultat ne dépend pas de l'écran : le cadrage est fait à l'affichage.
 """
 import colorsys
@@ -14,6 +16,7 @@ from pathlib import Path
 
 from PIL import Image
 
+import fondsanimes
 import modeles
 
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "tokimy"
@@ -78,15 +81,21 @@ def detourer(img, m):
 
 def main():
     src = Path(sys.argv[1]).resolve()
-    img = Image.open(src)
-    anime = bool(getattr(img, "is_animated", False))
+    video = src.suffix.lower() in fondsanimes.VIDEOS
+    image = fondsanimes.image(src, 1920) if video else str(src)
+    if not image:  # vidéo sans ffmpeg : des valeurs neutres, les widgets restent lisibles
+        print(json.dumps({"ratio": 16 / 9, "gl": 1, "gh": 1, "palette": ["#b8c4d0"], "luma": [0.35],
+                          "anime": True, "video": True, "image": ""}), flush=True)
+        return
+    img = Image.open(image)
+    anime = video or bool(getattr(img, "is_animated", False))
     img = img.convert("RGB")
     ratio = img.width / img.height
     if max(img.size) > 2560:
         img.thumbnail((2560, 2560), Image.LANCZOS)
     print(json.dumps({"ratio": ratio, "gl": GL, "gh": GH, "palette": palette(img),
                       "luma": [round(v / 255, 2) for v in img.convert("L").resize((GL, GH), Image.BOX).tobytes()],
-                      "anime": anime}), flush=True)
+                      "anime": anime, "video": video, "image": image}), flush=True)
 
     m = modeles.actif()
     if m is None:

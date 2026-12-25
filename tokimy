@@ -328,6 +328,7 @@ case "${1:-aide}" in
         etat "python-pillow" python3 -c 'import PIL'
         etat "agenda : python-icalendar, python-dateutil (facultatif)" python3 -c 'import icalendar, dateutil'
         etat "police Material Symbols Rounded" bash -c 'fc-list | grep "Material Symbols Rounded"'
+        etat "fonds animés : mpvpaper et ffmpeg (facultatif)" bash -c 'command -v mpvpaper && command -v ffmpeg'
         etat "profondeur : moteur" "$donnees/venv/bin/python" -c 'import onnxruntime, PIL, numpy'
         etat "profondeur : modèle" python3 "$ici/scripts/modeles.py" pret
         if [[ -f $demarrage ]]; then echo "ok      démarrage avec la session"; else echo "non     démarrage avec la session (tokimy autostart on)"; fi

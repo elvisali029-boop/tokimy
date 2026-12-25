@@ -5,10 +5,17 @@ fondsanimes.py chercher '<json>'     -> des résultats (thème ou texte, 4K, sui
 fondsanimes.py telecharger '<json>'  -> enregistre la vidéo dans le dossier (une ligne JSON par étape)
 fondsanimes.py liste [<nombre>]      -> les vidéos du dossier, de la plus récente à la plus ancienne
 fondsanimes.py dossier               -> le dossier des fonds animés
+fondsanimes.py appliquer <chemin>    -> met la vidéo en fond, en boucle et sans le son (mpvpaper)
+fondsanimes.py arreter               -> arrête le fond animé lancé par Tokimy (le fond fixe revient)
+fondsanimes.py reprendre             -> relance le fond animé de la dernière session (démarrage)
 
 Source : Wikimedia Commons, des vidéos sous licence libre, sans compte ni clé. Seul le texte
 cherché est envoyé. L'auteur et la licence de chaque vidéo téléchargée sont gardés dans le
 dossier (.credits.json). Le dossier est Vidéos/Wallpapers (d'après user-dirs.dirs).
+
+La vidéo est jouée par mpvpaper, sous les widgets, et se met en pause quand une fenêtre plein
+écran la cache. Tokimy n'arrête jamais que le mpvpaper qu'il a lancé lui-même (noté dans
+~/.local/state/tokimy/fond-anime). Choisir une autre image dans Caelestia remplace le fond animé.
 """
 import hashlib
 import html
@@ -34,6 +41,9 @@ CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "toki
 VIDEOS = {".mp4", ".webm", ".mkv", ".mov", ".m4v", ".ogv"}
 FORMATS = {"video/webm": ".webm", "video/mp4": ".mp4", "video/ogg": ".ogv", "application/ogg": ".ogv"}
 MAX_OCTETS = 600 * 1024 * 1024
+ETATS = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
+ETAT = ETATS / "tokimy" / "fond-anime"  # pid, vidéo, fond de Caelestia au moment de la pose
+OPTIONS_MPV = "no-audio loop panscan=1.0 hwdec=auto-safe"
 PAR_PAGE = 50
 DUREE_MAX = 150
 VIDEOINFO = {"prop": "videoinfo", "viprop": "url|size|mime|extmetadata|derivatives", "viurlwidth": 480,
@@ -321,6 +331,80 @@ def liste(nombre):
     return {"dossier": str(d), "total": len(fichiers), "fonds": sortie}
 
 
+def fond_caelestia():
+    try:
+        return (ETATS / "caelestia" / "wallpaper" / "path.txt").read_text().split("\n")[0].strip()
+    except OSError:
+        return ""
+
+
+def lecteur():
+    """Le mpvpaper lancé par Tokimy s'il tourne encore : (pid, vidéo), sinon None."""
+    try:
+        pid, chemin = ETAT.read_text().split("\n")[:2]
+        pid = int(pid)
+        argv = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
+    except (OSError, ValueError):
+        return None
+    # le même programme sur la même vidéo : jamais un autre processus qui aurait repris ce numéro
+    if Path(os.fsdecode(argv[0])).name != "mpvpaper" or os.fsencode(chemin) not in argv:
+        return None
+    return pid, chemin
+
+
+def arreter():
+    actuel = lecteur()
+    if actuel:
+        try:
+            os.kill(actuel[0], signal.SIGTERM)
+        except OSError:
+            pass
+    ETAT.unlink(missing_ok=True)
+    return {"ok": True, "arrete": actuel is not None}
+
+
+def appliquer(chemin):
+    p = Path(chemin).expanduser().absolute()
+    if not p.is_file() or p.suffix.lower() not in VIDEOS or "\n" in str(p):
+        return {"ok": False, "erreur": "fichier"}
+    if not shutil.which("mpvpaper"):
+        return {"ok": False, "erreur": "outil"}
+    arreter()
+    try:
+        # sa propre session : le fond reste si Tokimy est relancé ou fermé
+        proc = subprocess.Popen(["mpvpaper", "-p", "-a", "FULL", "-o", OPTIONS_MPV, "ALL", str(p)],
+                                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                start_new_session=True)
+    except OSError:
+        return {"ok": False, "erreur": "outil"}
+    try:
+        proc.wait(timeout=1.5)  # arrêté tout de suite : vidéo illisible, ou pas de session Wayland
+        return {"ok": False, "erreur": "lecture"}
+    except subprocess.TimeoutExpired:
+        pass
+    ETAT.parent.mkdir(parents=True, exist_ok=True)
+    tmp = ETAT.with_name(f".fond-anime.{os.getpid()}")
+    tmp.write_text(f"{proc.pid}\n{p}\n{fond_caelestia()}\n")
+    os.replace(tmp, ETAT)
+    return {"ok": True, "chemin": str(p), "outil": "mpvpaper"}
+
+
+def reprendre():
+    """Au démarrage de Tokimy : relance le fond animé de la dernière session s'il ne tourne plus."""
+    if lecteur():
+        return {"ok": True, "deja": True}
+    try:
+        lignes = ETAT.read_text().split("\n")
+    except OSError:
+        return {"ok": True, "rien": True}
+    chemin, avant = (lignes + ["", "", ""])[1:3]
+    # pas de vidéo, ou une autre image choisie dans Caelestia depuis : on n'y touche plus
+    if not Path(chemin).is_file() or (avant and fond_caelestia() not in ("", avant)):
+        ETAT.unlink(missing_ok=True)
+        return {"ok": True, "rien": True}
+    return appliquer(chemin)
+
+
 def main():
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
     a = sys.argv[1:]
@@ -333,6 +417,12 @@ def main():
             fin = liste(max(1, min(int(a[1]) if len(a) == 2 else 48, 2000)))
         elif a == ["dossier"]:
             fin = {"dossier": str(dossier())}
+        elif a[:1] == ["appliquer"] and len(a) == 2:
+            fin = appliquer(a[1])
+        elif a == ["arreter"]:
+            fin = arreter()
+        elif a == ["reprendre"]:
+            fin = reprendre()
         else:
             print(__doc__, file=sys.stderr)
             sys.exit(2)

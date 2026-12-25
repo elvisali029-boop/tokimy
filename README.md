@@ -35,7 +35,7 @@ Tokimy is a small, friendly widget layer for your desktop. Pick a clock, drop a 
 - **Drafts**: nothing touches your desktop until you click *Apply*; keep as many layouts as you like
 - **Colors from your shell's theme** (Caelestia, pywal, wallust) by default, or from your wallpaper, adjusted to stay readable over whatever is behind each widget
 - **Wallpapers**: search the whole [Wallhaven](https://wallhaven.cc) catalog from the *Wallpapers* tab (anime, scenery, 4K and up, trending or random), download with a progress bar, then set any wallpaper from your folder in one click
-- **Live wallpapers**: under *Wallpapers › Live*, browse looping videos under free licenses from [Wikimedia Commons](https://commons.wikimedia.org) by theme (space, auroras, sky, sunsets, sea, rain and storms, snow, city, fire, fractals…) or search them, in Full HD or 4K, and download them with a progress bar into `Videos/Wallpapers`
+- **Live wallpapers**: under *Wallpapers › Live*, browse looping videos under free licenses from [Wikimedia Commons](https://commons.wikimedia.org) by theme (space, auroras, sky, sunsets, sea, rain and storms, snow, city, fire, fractals…) or search them, in Full HD or 4K, and download them with a progress bar into `Videos/Wallpapers`. One click sets a video as your wallpaper (with [mpvpaper](https://github.com/GhostNaN/mpvpaper)): it loops without sound under the widgets, pauses when a fullscreen window covers it, and comes back at the next session
 - **Theme gallery** previewed on *your* wallpaper, and one-file `.tokimy` themes to share
 - **Plays well with what you have**: edit or hide the Quickshell widgets already on your desktop
 - **App menu entry and in-app updates**: no terminal needed after installing
@@ -48,7 +48,7 @@ Tokimy is a small, friendly widget layer for your desktop. Pick a clock, drop a 
 
 ## Quick start
 
-You need **Hyprland**, **[Quickshell](https://quickshell.org) 0.3+**, **Python 3** with **Pillow**, and the **Rubik** and **Material Symbols Rounded** fonts. The calendar widget also uses `python-icalendar` and `python-dateutil`.
+You need **Hyprland**, **[Quickshell](https://quickshell.org) 0.3+**, **Python 3** with **Pillow**, and the **Rubik** and **Material Symbols Rounded** fonts. The calendar widget also uses `python-icalendar` and `python-dateutil`. Live wallpapers use `mpvpaper` and `ffmpeg`.
 
 ```sh
 git clone https://github.com/elvisali029-boop/tokimy.git
@@ -152,7 +152,7 @@ By default, widgets use your **shell's color theme**: Caelestia's scheme, or pyw
 
 The wallpaper is detected with Caelestia, awww/swww and hyprpaper. Otherwise, set it in *Settings*.
 
-**Animated wallpapers** (GIF or WebP, played by Caelestia or awww) work too: widgets stay on top while it moves, and the editor plays it as well. The depth effect needs a still image, so it is off on an animated wallpaper.
+**Animated wallpapers** (GIF or WebP played by Caelestia or awww, or a video set from *Wallpapers › Live*) work too: widgets stay on top while it moves, and the editor plays it as well. The depth effect needs a still image, so it is off on an animated wallpaper.
 
 ## Themes and gallery
 

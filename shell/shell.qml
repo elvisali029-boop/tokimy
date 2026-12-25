@@ -90,8 +90,8 @@ ShellRoot {
                 Rectangle { anchors.fill: parent; visible: win.edition; color: "#1b1c20" }
                 Image {
                     anchors.fill: parent
-                    visible: win.edition && !Tokimy.fondAnime
-                    source: win.edition && Tokimy.fond && !Tokimy.fondAnime ? `file://${Tokimy.fond}` : ""
+                    visible: win.edition && !Tokimy.fondAnime && !Tokimy.fondVideo
+                    source: win.edition && Tokimy.fond && !Tokimy.fondAnime && !Tokimy.fondVideo ? `file://${Tokimy.fond}` : ""
                     sourceSize.width: 2560
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
@@ -99,11 +99,25 @@ ShellRoot {
                 // Un fond animé bouge aussi dans l'éditeur
                 AnimatedImage {
                     anchors.fill: parent
-                    visible: win.edition && Tokimy.fondAnime
-                    source: win.edition && Tokimy.fond && Tokimy.fondAnime ? `file://${Tokimy.fond}` : ""
+                    visible: win.edition && Tokimy.fondAnime && !Tokimy.fondVideo
+                    source: win.edition && Tokimy.fond && Tokimy.fondAnime && !Tokimy.fondVideo ? `file://${Tokimy.fond}` : ""
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     playing: visible
+                }
+                // Une vidéo : son image fixe, puis la vidéo elle-même par-dessus si Qt Multimedia est là
+                Image {
+                    anchors.fill: parent
+                    visible: win.edition && Tokimy.fondVideo
+                    source: win.edition && Tokimy.fondVideo && Tokimy.fondFixe ? `file://${Tokimy.fondFixe}` : ""
+                    sourceSize.width: 2560
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                }
+                Loader {
+                    anchors.fill: parent
+                    active: win.edition && Tokimy.fondVideo
+                    source: "FondVideo.qml"
                 }
                 MouseArea {
                     anchors.fill: parent

@@ -187,6 +187,8 @@ def appliquer(chemin):
     p = Path(chemin)
     if not p.is_file() or p.suffix.lower() not in IMAGES:
         return {"ok": False, "erreur": "fichier"}
+    import fondsanimes
+    fondsanimes.arreter()  # sinon la vidéo resterait par-dessus la nouvelle image
     etat = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "caelestia" / "wallpaper"
     if shutil.which("caelestia") and etat.is_dir():
         return {"ok": tourne("caelestia", "wallpaper", "-f", str(p)), "outil": "caelestia"}
