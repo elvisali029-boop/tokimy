@@ -224,7 +224,7 @@ Gardons Tokimy respectueux des machines : rien ne change sur le bureau sans « A
 
 ## Crédits
 
-Créé par [Iro007](https://github.com/elvisali029-boop), avec [tous les contributeurs](https://github.com/elvisali029-boop/tokimy/graphs/contributors).
+Créé par [Iro007](https://elvisali029-boop.github.io/), avec [tous les contributeurs](https://github.com/elvisali029-boop/tokimy/graphs/contributors).
 
 Construit avec [Quickshell](https://quickshell.org) et [Hyprland](https://hyprland.org). Modèle de détourage : IS-Net, via [rembg](https://github.com/danielgatis/rembg). Météo : [Open-Meteo](https://open-meteo.com) et [MET Norway](https://api.met.no). Anime : [AniList](https://anilist.co). Photo des captures : [Cervin au coucher du soleil](https://commons.wikimedia.org/wiki/File:Matterhorn_sunset_2016_%28Unsplash%29.jpg), CC0. Captures du style HUD de Caelestia : fonds d'écran d'Atheon (une ville la nuit, animée, et un astronaute [venu de wallhaven](https://wallhaven.cc/w/g8dm6e)) ; les droits sont à leurs artistes. Les tâches, l'agenda, le morceau et les paroles visibles sont inventés pour la démo.
 
