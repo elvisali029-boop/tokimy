@@ -1,4 +1,4 @@
-// Fonds animés : vidéos libres de Wikimedia Commons à chercher, télécharger et mettre en fond (onglet Fonds, « Animés »)
+// Fonds animés : boucles anime (Pixabay) ou vidéos libres (Wikimedia Commons) à chercher, télécharger et mettre en fond
 pragma Singleton
 
 import QtQuick
@@ -12,32 +12,49 @@ Singleton {
 
     // ---------- Catalogue ----------
     property var resultats: []        // { id, titre, miniature, largeur, hauteur, octets, duree, auteur, licence, page, chemin }
-    property string etat: ""          // "", "cours", "vide", "erreur", "occupe"
+    property string etat: ""          // "", "cours", "vide", "erreur", "occupe", "cle", "limite"
+    property string source: "anime"   // "anime" (Pixabay, avec une clé) ou "nature" (Commons)
     property string texte: ""         // vide : on parcourt le thème
-    property string theme: "espace"
+    property string theme: "espace"   // thème de Commons
+    property string themeAnime: "ville"
     property bool k4: false           // 4K, sinon Full HD au plus (plus léger à lire)
     property var suite: ({})          // où reprendre pour « Plus de fonds »
     property bool encore: false
     property bool cherche: false
 
     function chercher(plus: bool): void {
+        if (source === "anime" && !cleOk) {
+            etat = "cle";
+            resultats = [];
+            return;
+        }
         if (recherche.running)
             return;
         etat = "cours";
         recherche.suiteDemandee = plus;
-        recherche.command = ["python3", script, "chercher", JSON.stringify(Object.assign({ theme: theme, texte: texte, k4: k4 }, plus ? { suite: suite } : {}))];
+        recherche.sourceDemandee = source;
+        recherche.command = ["python3", script, "chercher", JSON.stringify(Object.assign({ source: source, theme: source === "anime" ? themeAnime : theme, texte: texte, k4: k4 }, plus ? { suite: suite } : {}))];
         recherche.running = true;
     }
     Process {
         id: recherche
         property bool suiteDemandee: false
+        property string sourceDemandee: ""
         stdout: StdioCollector {
             id: sortieRecherche
             onStreamFinished: {
+                if (recherche.sourceDemandee !== a.source) {
+                    Qt.callLater(a.chercher, false); // source changée pendant la recherche
+                    return;
+                }
                 let v = null;
                 try { v = JSON.parse(sortieRecherche.text); } catch (e) {}
                 if (!v || !Array.isArray(v.resultats)) {
-                    a.etat = v?.erreur === "occupe" ? "occupe" : "erreur";
+                    if (["cle", "cle-manquante"].includes(v?.erreur))
+                        a.cleOk = false;
+                    a.etat = ["occupe", "limite"].includes(v?.erreur) ? v.erreur : a.cleOk || a.source !== "anime" ? "erreur" : "cle";
+                    if (!recherche.suiteDemandee)
+                        a.resultats = [];
                     return;
                 }
                 const vus = new Set(recherche.suiteDemandee ? a.resultats.map(r => r.id) : []);
@@ -48,6 +65,75 @@ Singleton {
                 a.cherche = true;
             }
         }
+    }
+
+    // ---------- Clé Pixabay (fonds anime) : gardée sur l'ordinateur, jamais affichée ----------
+    property bool cleOk: false
+    property bool cleConnue: false    // déjà vérifié si une clé est enregistrée
+    property string etatCle: ""       // "", "cours", "ok", "forme", "cle", "reseau", "limite"
+
+    function verifierCle(): void {
+        if (!sources.running)
+            sources.running = true;
+    }
+    Process {
+        id: sources
+        command: ["python3", a.script, "sources"]
+        stdout: StdioCollector {
+            id: sortieSources
+            onStreamFinished: {
+                let v = null;
+                try { v = JSON.parse(sortieSources.text); } catch (e) {}
+                a.cleOk = v?.pixabay === true;
+                a.cleConnue = true;
+                if (a.source === "anime" && !a.cherche)
+                    a.chercher(false);
+            }
+        }
+    }
+    function enregistrerCle(cle: string): void {
+        if (enregistrement.running || !cle.trim())
+            return;
+        etatCle = "cours";
+        enregistrement.cle = cle.trim();
+        enregistrement.running = true;
+    }
+    Process {
+        id: enregistrement
+        property string cle: ""
+        command: ["python3", a.script, "cle"]
+        stdinEnabled: true
+        // par l'entrée standard : la clé n'apparaît jamais dans la liste des processus
+        onStarted: {
+            write(cle + "\n");
+            cle = "";
+            stdinEnabled = false;
+        }
+        stdout: StdioCollector {
+            id: sortieCle
+            onStreamFinished: {
+                let v = null;
+                try { v = JSON.parse(sortieCle.text); } catch (e) {}
+                a.etatCle = v?.ok ? "ok" : ["forme", "cle", "limite"].includes(v?.erreur) ? v.erreur : "reseau";
+                if (v?.ok) {
+                    a.cleOk = true;
+                    a.chercher(false);
+                }
+            }
+        }
+        onExited: stdinEnabled = true
+    }
+    function effacerCle(): void {
+        Quickshell.execDetached(["python3", script, "cle-effacer"]);
+        cleOk = false;
+        etatCle = "";
+        if (source === "anime") {
+            resultats = [];
+            etat = "cle";
+        }
+    }
+    function ouvrirPageCle(): void {
+        Quickshell.execDetached(["xdg-open", "https://pixabay.com/api/docs/#api_search_videos"]);
     }
 
     // ---------- Téléchargements, un à la fois, les suivants attendent ----------
@@ -166,7 +252,7 @@ Singleton {
             Quickshell.execDetached(["sh", "-c", 'mkdir -p "$1" && exec xdg-open "$1"', "sh", dossier]);
     }
     function ouvrirPage(url: string): void {
-        if (/^https:\/\/commons\.wikimedia\.org\//.test(url))
+        if (/^https:\/\/(commons\.wikimedia\.org|pixabay\.com)\//.test(url))
             Quickshell.execDetached(["xdg-open", url]);
     }
 }

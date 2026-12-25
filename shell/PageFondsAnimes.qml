@@ -1,4 +1,4 @@
-// Onglet Fonds, partie « Animés » : vidéos libres de Wikimedia Commons, puis ses fonds animés à poser
+// Onglet Fonds, partie « Animés » : boucles anime (Pixabay) ou nature (Wikimedia Commons), puis ses fonds animés à poser
 import QtQuick
 
 Column {
@@ -20,26 +20,158 @@ Column {
         if (!visible)
             return;
         FondsAnimes.lister(false);
-        if (!FondsAnimes.cherche)
+        if (!FondsAnimes.cleConnue)
+            FondsAnimes.verifierCle(); // lance ensuite la première recherche
+        else if (!FondsAnimes.cherche)
             FondsAnimes.chercher(false);
     }
     onVisibleChanged: ouvrir()
     Component.onCompleted: ouvrir()
 
+    readonly property bool anime: FondsAnimes.source === "anime"
+    readonly property bool sansCle: anime && FondsAnimes.cleConnue && !FondsAnimes.cleOk
+
     Titre { text: Tokimy.tr("Fonds animés", "Live wallpapers") }
-    Note { text: Tokimy.tr("Des vidéos en boucle sous licence libre, venues de Wikimedia Commons. Choisissez un thème, ou cherchez en anglais : rain, galaxy, ocean…", "Looping videos under free licenses, from Wikimedia Commons. Pick a theme, or search: rain, galaxy, ocean…") }
     Row {
+        spacing: 6
+        Repeater {
+            model: [["anime", "Anime", "animation"], ["nature", Tokimy.tr("Nature et espace", "Nature and space"), "landscape"]]
+            Puce {
+                required property var modelData
+                texte: modelData[1]
+                icone: modelData[2]
+                actif: FondsAnimes.source === modelData[0]
+                onClic: {
+                    if (FondsAnimes.source === modelData[0])
+                        return;
+                    recherche.texte = "";
+                    FondsAnimes.texte = "";
+                    FondsAnimes.source = modelData[0];
+                    FondsAnimes.chercher(false);
+                }
+            }
+        }
+    }
+    Note {
+        text: pa.anime ? Tokimy.tr("Des boucles anime, lofi et pixel art gratuites, venues de Pixabay, jusqu'en 4K. Choisissez un thème, ou cherchez : sakura, train, cyberpunk…", "Free anime, lofi and pixel art loops from Pixabay, up to 4K. Pick a theme, or search: sakura, train, cyberpunk…")
+            : Tokimy.tr("Des vidéos en boucle sous licence libre, venues de Wikimedia Commons. Choisissez un thème, ou cherchez en anglais : rain, galaxy, ocean…", "Looping videos under free licenses, from Wikimedia Commons. Pick a theme, or search: rain, galaxy, ocean…")
+    }
+
+    // ---------- Clé Pixabay, une seule fois ----------
+    Rectangle {
+        visible: pa.sansCle
+        width: pa.width
+        height: carte.height + 32
+        radius: 14
+        color: "#202127"
+        border { width: 1; color: "#34363e" }
+        Column {
+            id: carte
+            x: 16; y: 16
+            width: parent.width - 32
+            spacing: 10
+            Row {
+                spacing: 8
+                Icone { text: "key"; color: "#f6c445"; font.pixelSize: 20; anchors.verticalCenter: parent.verticalCenter }
+                Txt {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Tokimy.tr("Une clé gratuite, une seule fois", "A free key, just once")
+                    color: "#f2f2f5"
+                    font { family: "Rubik"; pixelSize: 14; weight: Font.DemiBold }
+                }
+            }
+            Repeater {
+                model: [
+                    Tokimy.tr("Les fonds anime viennent de Pixabay, qui demande une clé gratuite :", "Anime wallpapers come from Pixabay, which asks for a free key:"),
+                    Tokimy.tr("1. Créez un compte gratuit sur pixabay.com, ou connectez-vous.", "1. Create a free account on pixabay.com, or log in."),
+                    Tokimy.tr("2. Ouvrez la page de la clé avec le bouton ci-dessous : une fois connecté, votre clé est écrite à la ligne « key ».", "2. Open the key page with the button below: once logged in, your key is shown on the “key” line."),
+                    Tokimy.tr("3. Copiez-la et collez-la ici. Elle reste sur cet ordinateur, lisible par vous seul.", "3. Copy it and paste it here. It stays on this computer, readable only by you.")
+                ]
+                Txt {
+                    required property string modelData
+                    width: carte.width
+                    wrapMode: Text.Wrap
+                    text: modelData
+                    color: "#c9cbd3"
+                    font { family: "Rubik"; pixelSize: 13 }
+                }
+            }
+            Btn { icone: "open_in_new"; texte: Tokimy.tr("Ouvrir la page de la clé", "Open the key page"); onClic: FondsAnimes.ouvrirPageCle() }
+            Row {
+                spacing: 8
+                Champ {
+                    id: champCle
+                    width: carte.width - enregistrer.width - 8
+                    secret: true
+                    indice: Tokimy.tr("Collez votre clé Pixabay", "Paste your Pixabay key")
+                    onValide: FondsAnimes.enregistrerCle(texte)
+                }
+                Btn { id: enregistrer; icone: "check"; texte: Tokimy.tr("Enregistrer", "Save"); enabled: FondsAnimes.etatCle !== "cours" && champCle.texte.trim() !== ""; onClic: champCle.valide() }
+            }
+            Txt {
+                visible: FondsAnimes.etatCle !== "" && FondsAnimes.etatCle !== "ok"
+                width: carte.width
+                wrapMode: Text.Wrap
+                color: FondsAnimes.etatCle === "cours" ? "#a9abb5" : "#ff9b8f"
+                font { family: "Rubik"; pixelSize: 13 }
+                text: FondsAnimes.etatCle === "cours" ? Tokimy.tr("Vérification auprès de Pixabay…", "Checking with Pixabay…")
+                    : FondsAnimes.etatCle === "forme" ? Tokimy.tr("Ce n'est pas une clé Pixabay : elle ressemble à 12345678-a1b2c3… (des chiffres, un tiret, puis des chiffres et des lettres).", "This is not a Pixabay key: it looks like 12345678-a1b2c3… (digits, a dash, then digits and letters).")
+                    : FondsAnimes.etatCle === "cle" ? Tokimy.tr("Pixabay refuse cette clé. Recopiez-la en entier depuis la page de la clé.", "Pixabay refuses this key. Copy it again, in full, from the key page.")
+                    : FondsAnimes.etatCle === "limite" ? Tokimy.tr("Pixabay demande d'attendre une minute, puis réessayez.", "Pixabay asks you to wait a minute, then try again.")
+                    : Tokimy.tr("Pas de réponse de Pixabay. Vérifiez la connexion.", "No answer from Pixabay. Check your connection.")
+            }
+        }
+        Connections {
+            target: FondsAnimes
+            function onCleOkChanged(): void {
+                if (FondsAnimes.cleOk)
+                    champCle.texte = "";
+            }
+        }
+    }
+
+    Row {
+        visible: !pa.sansCle
         spacing: 8
         Champ {
             id: recherche
             width: pa.width - bouton.width - 8
-            indice: Tokimy.tr("Galaxy, waterfall, neon… vide pour le thème", "Galaxy, waterfall, neon… empty for the theme")
+            indice: pa.anime ? Tokimy.tr("Lofi, sakura, train, cyberpunk… vide pour le thème", "Lofi, sakura, train, cyberpunk… empty for the theme")
+                : Tokimy.tr("Galaxy, waterfall, neon… vide pour le thème", "Galaxy, waterfall, neon… empty for the theme")
             Component.onCompleted: texte = FondsAnimes.texte
             onValide: { FondsAnimes.texte = texte.trim(); FondsAnimes.chercher(false); }
         }
         Btn { id: bouton; icone: "search"; texte: Tokimy.tr("Chercher", "Search"); enabled: FondsAnimes.etat !== "cours"; onClic: recherche.valide() }
     }
     Flow {
+        visible: pa.anime && !pa.sansCle
+        width: pa.width
+        spacing: 6
+        Repeater {
+            model: [
+                ["ville", Tokimy.tr("Ville la nuit", "City at night"), "location_city"], ["lofi", "Lofi", "headphones"],
+                ["pluie", Tokimy.tr("Pluie", "Rain"), "rainy"], ["sakura", "Sakura", "local_florist"],
+                ["ciel", Tokimy.tr("Ciel", "Sky"), "cloud"], ["couchant", Tokimy.tr("Coucher de soleil", "Sunset"), "wb_twilight"],
+                ["chambre", Tokimy.tr("Chambre", "Room"), "bed"], ["train", "Train", "train"],
+                ["nuit", Tokimy.tr("Nuit étoilée", "Starry night"), "bedtime"], ["cyberpunk", "Cyberpunk", "memory"],
+                ["paysage", Tokimy.tr("Paysages", "Landscapes"), "landscape"], ["pixel", "Pixel art", "grid_on"]
+            ]
+            Puce {
+                required property var modelData
+                texte: modelData[1]
+                icone: modelData[2]
+                actif: FondsAnimes.texte === "" && FondsAnimes.themeAnime === modelData[0]
+                onClic: {
+                    recherche.texte = "";
+                    FondsAnimes.texte = "";
+                    FondsAnimes.themeAnime = modelData[0];
+                    FondsAnimes.chercher(false);
+                }
+            }
+        }
+    }
+    Flow {
+        visible: !pa.anime
         width: pa.width
         spacing: 6
         Repeater {
@@ -66,18 +198,21 @@ Column {
         }
     }
     Puce {
+        visible: !pa.sansCle
         icone: "4k"
         texte: Tokimy.tr("4K seulement (plus lourd à lire)", "4K only (heavier to play)")
         actif: FondsAnimes.k4
         onClic: { FondsAnimes.k4 = !FondsAnimes.k4; FondsAnimes.chercher(false); }
     }
     Note {
-        visible: FondsAnimes.etat !== "" || FondsAnimes.erreur !== ""
+        visible: !pa.sansCle && (FondsAnimes.etat !== "" && FondsAnimes.etat !== "cle" || FondsAnimes.erreur !== "")
         text: FondsAnimes.erreur === "disque" ? Tokimy.tr("Impossible d'enregistrer la vidéo : vérifiez la place libre.", "Could not save the video: check your free space.")
             : FondsAnimes.erreur !== "" ? Tokimy.tr("Le téléchargement a échoué. Vérifiez la connexion, puis réessayez.", "The download failed. Check your connection, then try again.")
             : FondsAnimes.etat === "cours" ? Tokimy.tr("Recherche…", "Searching…")
             : FondsAnimes.etat === "vide" ? Tokimy.tr("Aucune vidéo trouvée. Essayez un autre mot (en anglais), ou sans « 4K seulement ».", "No video found. Try another word, or without “4K only”.")
+            : FondsAnimes.etat === "limite" ? Tokimy.tr("Pixabay demande d'attendre une minute (trop de recherches d'un coup).", "Pixabay asks you to wait a minute (too many searches at once).")
             : FondsAnimes.etat === "occupe" ? Tokimy.tr("La recherche de Commons est très demandée en ce moment. Réessayez dans une minute, ou choisissez un thème : ils marchent toujours.", "Commons search is very busy right now. Try again in a minute, or pick a theme: themes always work.")
+            : pa.anime ? Tokimy.tr("Pas de réponse de Pixabay. Vérifiez la connexion.", "No answer from Pixabay. Check your connection.")
             : Tokimy.tr("Pas de réponse de Wikimedia Commons. Vérifiez la connexion.", "No answer from Wikimedia Commons. Check your connection.")
     }
     Grid {
@@ -216,7 +351,22 @@ Column {
         enabled: FondsAnimes.etat !== "cours"
         onClic: FondsAnimes.chercher(true)
     }
-    Note { text: Tokimy.tr("Seul le texte cherché est envoyé à commons.wikimedia.org, sans compte. L'auteur et la licence de chaque vidéo téléchargée sont gardés dans son dossier (.credits.json).", "Only your search is sent to commons.wikimedia.org, without an account. The author and license of each downloaded video are kept in its folder (.credits.json).") }
+    Note {
+        visible: !pa.sansCle
+        text: pa.anime ? Tokimy.tr("Vidéos fournies par Pixabay. Seuls le texte cherché et votre clé sont envoyés, à pixabay.com. L'auteur de chaque vidéo téléchargée est gardé dans son dossier (.credits.json).", "Videos provided by Pixabay. Only your search and your key are sent, to pixabay.com. The author of each downloaded video is kept in its folder (.credits.json).")
+            : Tokimy.tr("Seul le texte cherché est envoyé à commons.wikimedia.org, sans compte. L'auteur et la licence de chaque vidéo téléchargée sont gardés dans son dossier (.credits.json).", "Only your search is sent to commons.wikimedia.org, without an account. The author and license of each downloaded video are kept in its folder (.credits.json).")
+    }
+    Row {
+        visible: pa.anime && FondsAnimes.cleOk
+        width: pa.width
+        spacing: 8
+        Note {
+            width: pa.width - effacer.width - 8
+            anchors.verticalCenter: parent.verticalCenter
+            text: Tokimy.tr("Clé Pixabay enregistrée sur cet ordinateur.", "Pixabay key saved on this computer.")
+        }
+        Btn { id: effacer; icone: "key_off"; texte: Tokimy.tr("Effacer la clé", "Forget the key"); confirmer: true; onClic: FondsAnimes.effacerCle() }
+    }
 
     // ---------- Vidéos de l'ordinateur ----------
     Item { width: 1; height: 6 }
