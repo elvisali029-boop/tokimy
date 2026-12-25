@@ -26,13 +26,27 @@ Singleton {
     readonly property var catalogue: [
         { type: "verrou", nom: tr("Classique", "Classic"), fichier: "HorlogeVerrou.qml", icone: "schedule", horloge: true },
         { type: "empilee", nom: tr("Empilée", "Stacked"), fichier: "HorlogeEmpilee.qml", icone: "view_agenda", horloge: true },
-        { type: "analogique", nom: tr("Aiguilles", "Analog"), fichier: "HorlogeAnalogique.qml", icone: "nest_clock_farsight_analog", horloge: true },
+        { type: "analogique", nom: tr("Aiguilles", "Analog"), fichier: "HorlogeAnalogique.qml", icone: "nest_clock_farsight_analog", horloge: true, secondes: true },
         { type: "mots", nom: tr("En toutes lettres", "In words"), fichier: "HorlogeMots.qml", icone: "match_case", horloge: true },
-        { type: "anneau", nom: tr("Anneau", "Ring"), fichier: "HorlogeAnneau.qml", icone: "progress_activity", horloge: true },
+        { type: "anneau", nom: tr("Anneau", "Ring"), fichier: "HorlogeAnneau.qml", icone: "progress_activity", horloge: true, secondes: true },
         { type: "kanji", nom: tr("Japonaise", "Japanese"), fichier: "HorlogeKanji.qml", icone: "translate", horloge: true },
         // Comme l'écran verrouillé d'iOS 26 : chiffres en verre liquide qui courbent le fond (shaders/verre-liquide.frag)
         { type: "verre", nom: tr("Verre liquide", "Liquid glass"), fichier: "HorlogeVerre.qml", icone: "water_drop", horloge: true },
         { type: "geante", nom: tr("Géante", "Tall"), fichier: "HorlogeGeante.qml", icone: "height", horloge: true },
+        // « secondes » : l'horloge bouge chaque seconde, l'heure est alors lue plus souvent
+        { type: "volets", nom: tr("Volets", "Flip"), fichier: "HorlogeVolets.qml", icone: "splitscreen", horloge: true },
+        { type: "neon", nom: tr("Néon", "Neon"), fichier: "HorlogeNeon.qml", icone: "highlight", horloge: true },
+        { type: "lcd", nom: tr("Écran LCD", "LCD"), fichier: "HorlogeLcd.qml", icone: "calculate", horloge: true, secondes: true },
+        { type: "led", nom: tr("Panneau LED", "LED board"), fichier: "HorlogeLed.qml", icone: "blur_on", horloge: true },
+        { type: "binaire", nom: tr("Binaire", "Binary"), fichier: "HorlogeBinaire.qml", icone: "grain", horloge: true, secondes: true },
+        { type: "terminal", nom: "Terminal", fichier: "HorlogeTerminal.qml", icone: "code", horloge: true },
+        { type: "bauhaus", nom: "Bauhaus", fichier: "HorlogeBauhaus.qml", icone: "watch", horloge: true, secondes: true },
+        { type: "contour", nom: tr("Contour", "Outline"), fichier: "HorlogeContour.qml", icone: "text_fields", horloge: true },
+        { type: "editorial", nom: tr("Éditorial", "Editorial"), fichier: "HorlogeEditorial.qml", icone: "newspaper", horloge: true },
+        { type: "journee", nom: tr("Journée", "Day progress"), fichier: "HorlogeJournee.qml", icone: "wb_twilight", horloge: true },
+        { type: "romaine", nom: tr("Romaine", "Roman"), fichier: "HorlogeRomaine.qml", icone: "account_balance", horloge: true },
+        { type: "orbites", nom: tr("Orbites", "Rings"), fichier: "HorlogeOrbites.qml", icone: "donut_large", horloge: true, secondes: true },
+        { type: "cote", nom: tr("Côte à côte", "Side by side"), fichier: "HorlogeCote.qml", icone: "vertical_split", horloge: true },
         { type: "meteo", nom: tr("Météo", "Weather"), fichier: "WidgetMeteo.qml", icone: "partly_cloudy_day", horloge: false },
         { type: "systeme", nom: tr("Système", "System"), fichier: "WidgetSysteme.qml", icone: "memory", horloge: false },
         { type: "musique", nom: tr("Musique", "Music"), fichier: "WidgetMusique.qml", icone: "music_note", horloge: false },
@@ -68,7 +82,8 @@ Singleton {
     function nomPerso(f: string): string { return f.replace(/\.qml$/, "").replace(/[-_]+/g, " "); }
     readonly property var ajoutablesHud: catalogue.filter(c => c.hud)
     readonly property var ajoutablesVerre: catalogue.filter(c => c.verre)
-    readonly property var ajoutables: catalogue.filter(c => c.type !== "perso" && !c.hud && !c.verre)
+    readonly property var ajoutablesHorloges: catalogue.filter(c => c.horloge && !c.hud && !c.verre)
+    readonly property var ajoutables: catalogue.filter(c => c.type !== "perso" && !c.hud && !c.verre && !c.horloge)
         .concat(persos.map(f => ({ type: "perso", nom: nomPerso(f), icone: "extension", contenu: f })))
     function source(w: var): string {
         if (w.type === "perso")
@@ -833,9 +848,11 @@ Singleton {
 
     // ---------- Heure ----------
     readonly property alias date: horloge.date
+    // une horloge qui bouge chaque seconde (drapeau « secondes » du catalogue) demande l'heure plus souvent
+    readonly property bool veutSecondes: charge && widgets.some(w => modele(w.type)?.secondes === true)
     SystemClock {
         id: horloge
-        precision: r.present("analogique") || r.present("anneau") ? SystemClock.Seconds : SystemClock.Minutes
+        precision: r.veutSecondes ? SystemClock.Seconds : SystemClock.Minutes
     }
     readonly property string heures: heure24 ? Qt.formatDateTime(date, "HH") : String(date.getHours() % 12 || 12)
     readonly property string minutes: Qt.formatDateTime(date, "mm")

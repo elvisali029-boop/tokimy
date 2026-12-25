@@ -1,0 +1,9 @@
+{
+  "format": "tokimy-theme",
+  "version": 1,
+  "nom": "Fronton",
+  "auteur": "Tokimy",
+  "widgets": [
+    {"type": "romaine", "x": 0.5, "y": 0.3, "profondeur": true}
+  ]
+}

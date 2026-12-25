@@ -104,9 +104,10 @@ Rectangle {
                 width: parent.width
                 spacing: 14
 
-                // Les widgets de Tokimy, les cartes en verre, puis ceux au style du HUD de Caelestia
+                // Les horloges, les autres widgets, les cartes en verre, puis ceux au style du HUD de Caelestia
                 Repeater {
-                    model: [[Tokimy.tr("Ajouter", "Add"), Tokimy.ajoutables], [Tokimy.tr("Cartes en verre (style macOS)", "Glass cards (macOS style)"), Tokimy.ajoutablesVerre],
+                    model: [[Tokimy.tr("Horloges", "Clocks"), Tokimy.ajoutablesHorloges], [Tokimy.tr("Widgets", "Widgets"), Tokimy.ajoutables],
+                        [Tokimy.tr("Cartes en verre (style macOS)", "Glass cards (macOS style)"), Tokimy.ajoutablesVerre],
                         [Tokimy.tr("Style HUD de Caelestia", "Caelestia HUD style"), Tokimy.ajoutablesHud]]
                     Column {
                         id: groupe

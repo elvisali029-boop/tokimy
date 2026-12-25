@@ -26,7 +26,7 @@ Tokimy is a small, friendly widget layer for your desktop. Pick a clock, drop a 
 
 ## Features
 
-- **8 clocks**: classic, stacked, analog, ring, in words, Japanese (vertical kanji), and two inspired by the iOS 26 lock screen: *Liquid glass* (thick glass digits that bend and blur the wallpaper at their edges, with light reflections) and *Tall* (stretched digits for the depth effect)
+- **21 clocks**: classic, stacked, analog, ring, in words, Japanese (vertical kanji), flip cards, flickering neon, seven-segment LCD, LED board, binary, terminal, Bauhaus dial, outline, serif editorial, day progress, Roman numerals, rings, side by side, and two inspired by the iOS 26 lock screen: *Liquid glass* (thick glass digits that bend and blur the wallpaper at their edges, with light reflections) and *Tall* (stretched digits for the depth effect)
 - **6 widgets**: weather, system, music, calendar, GitHub contributions, upcoming anime
 - **Glass cards** in the spirit of macOS widgets: hourly weather, now playing with lyrics, month calendar, countdown and label. The wallpaper is truly blurred behind each card, in four materials: *clear*, *frosted*, *dark* or *tinted* with the wallpaper's colors. Three gallery themes use them: **Verre**, **Givre** and **Verre sombre**
 - **Your own widgets**: text, image or animated GIF, the output of a command, a conky config, or any QML file

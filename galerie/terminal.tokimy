@@ -1,0 +1,10 @@
+{
+  "format": "tokimy-theme",
+  "version": 1,
+  "nom": "Terminal",
+  "auteur": "Tokimy",
+  "widgets": [
+    {"type": "terminal", "x": 0.05, "y": 0.08, "ancre": "haut-gauche"},
+    {"type": "systeme", "x": 0.05, "y": 0.5, "ancre": "haut-gauche"}
+  ]
+}

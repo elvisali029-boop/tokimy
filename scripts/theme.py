@@ -20,7 +20,8 @@ import unicodedata
 import urllib.parse
 from pathlib import Path
 
-TYPES = {"verrou", "verre", "geante", "empilee", "analogique", "mots", "anneau", "kanji", "anime", "meteo", "systeme", "musique", "agenda", "github", "texte",
+TYPES = {"verrou", "verre", "geante", "empilee", "analogique", "mots", "anneau", "kanji",
+         "volets", "neon", "lcd", "led", "binaire", "terminal", "bauhaus", "contour", "editorial", "journee", "romaine", "orbites", "cote", "anime", "meteo", "systeme", "musique", "agenda", "github", "texte",
          "hud-meteo", "hud-taches", "hud-agenda", "hud-systeme", "hud-github",
          "hud-musique", "hud-horloge", "hud-degrade",
          "verre-meteo", "verre-musique", "verre-calendrier", "verre-compte", "verre-texte"}

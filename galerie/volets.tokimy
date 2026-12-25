@@ -1,0 +1,10 @@
+{
+  "format": "tokimy-theme",
+  "version": 1,
+  "nom": "Volets",
+  "auteur": "Tokimy",
+  "widgets": [
+    {"type": "volets", "x": 0.5, "y": 0.2},
+    {"type": "verre-meteo", "x": 0.97, "y": 0.95, "ancre": "bas-droite"}
+  ]
+}
