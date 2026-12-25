@@ -294,7 +294,7 @@ Rectangle {
                         }
                     }
                     Bascule {
-                        visible: p.w?.type === "musique" || p.w?.type === "hud-musique" || p.w?.type === "verre-musique"
+                        visible: Tokimy.typesMusique.includes(p.w?.type)
                         width: parent.width
                         nom: Tokimy.tr("Paroles", "Lyrics")
                         aide: Tokimy.tr("Elles défilent avec la musique. Le titre et l'artiste sont envoyés à LRCLIB.", "They follow the music. The title and artist are sent to LRCLIB.")
@@ -302,15 +302,15 @@ Rectangle {
                         onChange: v => p.regler({ contenu: v ? "paroles" : "" })
                     }
                     Note {
-                        visible: (p.w?.type === "musique" || p.w?.type === "hud-musique" || p.w?.type === "verre-musique") && p.w.contenu === "paroles"
+                        visible: Tokimy.typesMusique.includes(p.w?.type) && p.w.contenu === "paroles"
                         text: Tokimy.tr("Pour mettre les vôtres : un fichier « Artiste - Titre.lrc » dans ", "To use your own: an \"Artist - Title.lrc\" file in ") + `${Tokimy.donnees}/paroles`.replace(Tokimy.home, "~")
                     }
                     // Compte à rebours : un nom et une date, écrite comme dans la langue choisie
                     Column {
                         id: compte
-                        readonly property string voulu: p.w?.type === "verre-compte" ? p.w.contenu : ""
+                        readonly property string voulu: Tokimy.typesCompte.includes(p.w?.type) ? p.w.contenu : ""
                         property bool erreur: false
-                        visible: p.w?.type === "verre-compte"
+                        visible: Tokimy.typesCompte.includes(p.w?.type)
                         width: parent.width
                         spacing: 10
                         function remplir(): void {

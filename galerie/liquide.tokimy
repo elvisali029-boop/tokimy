@@ -1,0 +1,13 @@
+{
+  "format": "tokimy-theme",
+  "version": 1,
+  "nom": "Liquide",
+  "auteur": "Tokimy",
+  "widgets": [
+    {"type": "verre", "x": 0.5, "y": 0.36, "profondeur": true},
+    {"type": "verre-meteo-mini", "x": 0.03, "y": 0.05, "ancre": "haut-gauche"},
+    {"type": "verre-texte", "x": 0.5, "y": 0.63, "taille": 0.55, "contenu": "Tokimy"},
+    {"type": "verre-musique-mini", "x": 0.05, "y": 0.93, "ancre": "bas-gauche"},
+    {"type": "verre-jourj", "x": 0.96, "y": 0.93, "ancre": "bas-droite", "contenu": "12-25 Noël"}
+  ]
+}
