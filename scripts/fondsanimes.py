@@ -9,9 +9,19 @@ fondsanimes.py appliquer <chemin>    -> met la vidéo en fond, en boucle et sans
 fondsanimes.py arreter               -> arrête le fond animé lancé par Tokimy (le fond fixe revient)
 fondsanimes.py reprendre             -> relance le fond animé de la dernière session (démarrage)
 
-Source : Wikimedia Commons, des vidéos sous licence libre, sans compte ni clé. Seul le texte
-cherché est envoyé. L'auteur et la licence de chaque vidéo téléchargée sont gardés dans le
-dossier (.credits.json). Le dossier est Vidéos/Wallpapers (d'après user-dirs.dirs).
+fondsanimes.py cle                   -> lit une clé Pixabay sur l'entrée standard, la vérifie et la garde
+fondsanimes.py cle-effacer           -> oublie la clé Pixabay
+fondsanimes.py sources               -> les sources prêtes ({"pixabay": bool})
+
+Deux sources :
+- anime : Pixabay, des boucles anime, lofi, pixel art… gratuites, jusqu'en 4K. Il faut une clé
+  gratuite (compte pixabay.com), gardée dans ~/.config/tokimy/pixabay.key, lisible par vous seul.
+  Le texte cherché et la clé ne vont qu'à pixabay.com ; les réponses sont gardées 24 h, comme
+  Pixabay le demande.
+- nature : Wikimedia Commons, des vidéos sous licence libre, sans compte ni clé. Seul le texte
+  cherché est envoyé.
+L'auteur et la licence de chaque vidéo téléchargée sont gardés dans le dossier (.credits.json).
+Le dossier est Vidéos/Wallpapers (d'après user-dirs.dirs).
 
 La vidéo est jouée par mpvpaper, sous les widgets, et se met en pause quand une fenêtre plein
 écran la cache. Tokimy n'arrête jamais que le mpvpaper qu'il a lancé lui-même (noté dans
@@ -41,6 +51,17 @@ CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "toki
 VIDEOS = {".mp4", ".webm", ".mkv", ".mov", ".m4v", ".ogv"}
 FORMATS = {"video/webm": ".webm", "video/mp4": ".mp4", "video/ogg": ".ogv", "application/ogg": ".ogv"}
 MAX_OCTETS = 600 * 1024 * 1024
+PIXABAY = "https://pixabay.com/api/videos/"
+CDN = "https://cdn.pixabay.com/"
+CLE = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "tokimy" / "pixabay.key"
+CLE_FORME = re.compile(r"\d{1,12}-[0-9a-fA-F]{20,40}")
+# Thèmes anime, cherchés sur Pixabay ; seules les vidéos marquées anime (ou pixel art) sont gardées
+ANIME = {
+    "ville": "anime city night", "lofi": "lofi anime", "pluie": "anime rain", "sakura": "anime cherry blossom",
+    "ciel": "anime sky clouds", "couchant": "anime sunset", "chambre": "anime room", "train": "anime train",
+    "nuit": "anime starry night", "cyberpunk": "cyberpunk anime", "paysage": "anime landscape", "pixel": "pixel art",
+}
+MOTS_ANIME = ("anime", "manga", "lofi", "lo-fi", "otaku", "kawaii", "chibi", "ghibli", "japanese animation")
 ETATS = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
 ETAT = ETATS / "tokimy" / "fond-anime"  # pid, vidéo, fond de Caelestia au moment de la pose
 OPTIONS_MPV = "no-audio loop panscan=1.0 hwdec=auto-safe"
@@ -69,6 +90,14 @@ THEMES = {
 
 class Occupe(Exception):
     """Le moteur de recherche de Commons refuse pour l'instant (trop de demandes)."""
+
+
+class CleRefusee(Exception):
+    """Pixabay refuse la clé (fausse, ou supprimée depuis)."""
+
+
+class Limite(Exception):
+    """Trop de demandes à Pixabay d'un coup (100 par minute)."""
 
 
 def videos_xdg():
@@ -106,7 +135,8 @@ def demander(params, essais=3):
 
 
 def en_cache(cle, duree, calcul):
-    """Garde une réponse une heure : revenir sur une recherche ne redemande rien à Commons."""
+    """Garde une réponse (une heure pour Commons, 24 h pour Pixabay) : revenir sur une recherche
+    ne redemande rien. La clé Pixabay ne fait jamais partie du nom du fichier."""
     dos = CACHE / "fondsanimes"
     f = dos / (hashlib.sha256(cle.encode()).hexdigest()[:24] + ".json")
     try:
@@ -167,7 +197,89 @@ def interroger(q):
     return en_cache(json.dumps(q, sort_keys=True), 3600, lambda: demander(q))
 
 
+def lire_cle():
+    try:
+        c = CLE.read_text().strip()
+    except OSError:
+        return ""
+    return c if CLE_FORME.fullmatch(c) else ""
+
+
+def demander_pixabay(params, cle):
+    url = f"{PIXABAY}?{urllib.parse.urlencode(dict(params, key=cle))}"
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=20) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        if e.code == 429:
+            raise Limite() from None
+        if e.code in (400, 401, 403):
+            raise CleRefusee() from None
+        raise ConnectionError(e.code) from None  # jamais l'URL (elle contient la clé) dans une erreur
+
+
+def pixabay(params, cle):
+    return en_cache(json.dumps({"pixabay": params}, sort_keys=True), 86400, lambda: demander_pixabay(params, cle))
+
+
+def variante_pixabay(hit, k4):
+    """4K (large) si demandé, sinon Full HD (medium) : la même règle que pour Commons."""
+    videos = hit.get("videos") or {}
+    for nom in (("large",) if k4 else ("medium", "small")):
+        r = videos.get(nom) or {}
+        w, h, octets = int(r.get("width") or 0), int(r.get("height") or 0), int(r.get("size") or 0)
+        url, mini = str(r.get("url", "")), str(r.get("thumbnail") or (videos.get("medium") or {}).get("thumbnail") or "")
+        if (url.startswith(CDN + "video/") and mini.startswith(CDN) and w and (w >= 3800 or not k4)
+                and max(w, h) <= (4096 if k4 else 2048) and octets <= MAX_OCTETS):
+            return w, h, octets, url, mini
+    return None
+
+
+def est_anime(hit, pixel):
+    tags = str(hit.get("tags", "")).lower()
+    return any(m in tags for m in (("pixel",) if pixel else MOTS_ANIME))
+
+
+def chercher_pixabay(params):
+    cle = lire_cle()
+    if not cle:
+        return {"ok": False, "erreur": "cle-manquante"}
+    texte, k4 = str(params.get("texte", "")).strip()[:80], bool(params.get("k4", False))
+    theme = params.get("theme") if params.get("theme") in ANIME else "ville"
+    pixel = not texte and theme == "pixel" or "pixel" in texte.lower()
+    q = (texte if re.search(r"anime|manga|lofi|pixel", texte, re.I) else f"{texte} anime") if texte else ANIME[theme]
+    suite = params.get("suite") if isinstance(params.get("suite"), dict) else {}
+    page = max(1, min(int(suite.get("page", 1) or 1), 10))
+    d = pixabay({"q": q, "video_type": "all", "safesearch": "true", "order": "popular", "per_page": PAR_PAGE,
+                 "page": page, "min_width": 3840 if k4 else 1280}, cle)
+    resultats = []
+    for hit in d.get("hits", []):
+        v = variante_pixabay(hit, k4)
+        duree = float(hit.get("duration") or 0)
+        ident = hit.get("id")
+        if not v or not isinstance(ident, int) or v[0] < 1.2 * v[1] or not 3 <= duree <= DUREE_MAX:
+            continue
+        if not est_anime(hit, pixel):
+            continue  # une vraie ville la nuit, un tunnel abstrait… : pas de l'anime
+        tags = [t.strip() for t in str(hit.get("tags", "")).split(",") if t.strip()]
+        page_url = str(hit.get("pageURL", ""))
+        resultats.append({
+            "id": f"pixabay:{ident}", "titre": texte_simple(" · ".join(t.capitalize() for t in tags[:4]), 70),
+            "miniature": v[4], "largeur": v[0], "hauteur": v[1], "octets": v[2], "duree": round(duree),
+            "auteur": texte_simple(hit.get("user")), "licence": "Licence Pixabay",
+            "page": page_url if page_url.startswith("https://pixabay.com/") else "",
+            "chemin": deja(f"pixabay-{ident}-{v[1]}p.mp4")})
+    encore = page < 10 and page * PAR_PAGE < int(d.get("totalHits") or 0)
+    return {"resultats": resultats, "suite": {"page": page + 1} if encore else {}, "encore": encore}
+
+
 def chercher(params):
+    if params.get("source") == "anime":
+        return chercher_pixabay(params)
+    return chercher_commons(params)
+
+
+def chercher_commons(params):
     """Un thème parcourt ses catégories ; un texte passe par le moteur de recherche de Commons.
     « suite » (rendu par la page précédente) donne où reprendre pour les fonds suivants."""
     texte = str(params.get("texte", "")).strip()[:100]
@@ -234,21 +346,10 @@ def noter_credit(nom, credit):
     os.replace(tmp, f)
 
 
-def telecharger(params):
-    titre, k4 = params.get("id"), bool(params.get("k4", False))
-    if not titre_valide(titre):
-        return {"ok": False, "erreur": "id"}
-    d = demander({"action": "query", "titles": titre, "prop": "videoinfo",
-                  "viprop": "url|size|mime|extmetadata|derivatives", "viextmetadatafilter": "Artist|LicenseShortName"})
-    page = (d.get("query", {}).get("pages") or [{}])[0]
-    info = (page.get("videoinfo") or [{}])[0]
-    v = variante(info, k4)
-    if not v:
-        return {"ok": False, "erreur": "refuse"}
-    w, h, prevu, url, ext, _ = v
+def recevoir(url, nom, ident, prevu, credit):
+    """Enregistre la vidéo dans le dossier, avec une ligne JSON de progression toutes les 0,2 s."""
     dos = dossier()
     dos.mkdir(parents=True, exist_ok=True)
-    nom = nom_fichier(titre, ext, h)
     final = dos / nom
     if final.exists():
         return {"ok": True, "chemin": str(final), "deja": True}
@@ -267,7 +368,7 @@ def telecharger(params):
                     raise ValueError("trop gros")
                 if time.monotonic() - dernier > 0.2:
                     dernier = time.monotonic()
-                    print(json.dumps({"id": titre, "recu": recu, "total": total or prevu}), flush=True)
+                    print(json.dumps({"id": ident, "recu": recu, "total": total or prevu}), flush=True)
         if total and recu != total:
             raise ConnectionError("incomplet")
         os.replace(part, final)
@@ -277,14 +378,60 @@ def telecharger(params):
     except (OSError, ValueError):
         part.unlink(missing_ok=True)
         return {"ok": False, "erreur": "disque"}
-    meta = info.get("extmetadata") or {}
     try:
-        noter_credit(nom, {"source": "Wikimedia Commons", "titre": titre[5:], "page": info.get("descriptionurl", ""),
-                           "auteur": texte_simple(meta.get("Artist", {}).get("value"), 200),
-                           "licence": texte_simple(meta.get("LicenseShortName", {}).get("value"), 60)})
+        noter_credit(nom, credit)
     except OSError:
         pass
     return {"ok": True, "chemin": str(final)}
+
+
+def telecharger(params):
+    ident, k4 = str(params.get("id", "")), bool(params.get("k4", False))
+    m = re.fullmatch(r"pixabay:(\d{1,12})", ident)
+    if m:
+        cle = lire_cle()
+        if not cle:
+            return {"ok": False, "erreur": "cle-manquante"}
+        hit = (pixabay({"id": m.group(1)}, cle).get("hits") or [{}])[0]
+        v = variante_pixabay(hit, k4)
+        if not v or str(hit.get("id")) != m.group(1):
+            return {"ok": False, "erreur": "refuse"}
+        page_url = str(hit.get("pageURL", ""))
+        return recevoir(v[3], f"pixabay-{m.group(1)}-{v[1]}p.mp4", ident, v[2], {
+            "source": "Pixabay", "titre": texte_simple(hit.get("tags"), 200), "auteur": texte_simple(hit.get("user"), 200),
+            "licence": "Licence Pixabay", "page": page_url if page_url.startswith("https://pixabay.com/") else ""})
+    if not titre_valide(ident):
+        return {"ok": False, "erreur": "id"}
+    d = demander({"action": "query", "titles": ident, "prop": "videoinfo",
+                  "viprop": "url|size|mime|extmetadata|derivatives", "viextmetadatafilter": "Artist|LicenseShortName"})
+    page = (d.get("query", {}).get("pages") or [{}])[0]
+    info = (page.get("videoinfo") or [{}])[0]
+    v = variante(info, k4)
+    if not v:
+        return {"ok": False, "erreur": "refuse"}
+    meta = info.get("extmetadata") or {}
+    return recevoir(v[3], nom_fichier(ident, v[4], v[1]), ident, v[2], {
+        "source": "Wikimedia Commons", "titre": ident[5:], "page": info.get("descriptionurl", ""),
+        "auteur": texte_simple(meta.get("Artist", {}).get("value"), 200),
+        "licence": texte_simple(meta.get("LicenseShortName", {}).get("value"), 60)})
+
+
+def enregistrer_cle():
+    """La clé arrive par l'entrée standard (jamais en argument, visible de tous dans la liste des processus)."""
+    cle = sys.stdin.readline().strip()
+    if not CLE_FORME.fullmatch(cle):
+        return {"ok": False, "erreur": "forme"}
+    try:
+        demander_pixabay({"q": "anime", "per_page": 3}, cle)
+    except Limite:
+        pass  # la clé est bonne, Pixabay demande seulement d'attendre un peu
+    CLE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = CLE.with_name(f".pixabay.{os.getpid()}.tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(cle + "\n")
+    os.replace(tmp, CLE)
+    return {"ok": True}
 
 
 def image(chemin, largeur=480):
@@ -423,11 +570,22 @@ def main():
             fin = arreter()
         elif a == ["reprendre"]:
             fin = reprendre()
+        elif a == ["cle"]:
+            fin = enregistrer_cle()
+        elif a == ["cle-effacer"]:
+            CLE.unlink(missing_ok=True)
+            fin = {"ok": True}
+        elif a == ["sources"]:
+            fin = {"pixabay": lire_cle() != ""}
         else:
             print(__doc__, file=sys.stderr)
             sys.exit(2)
     except Occupe:
         fin = {"ok": False, "erreur": "occupe"}
+    except CleRefusee:
+        fin = {"ok": False, "erreur": "cle"}
+    except Limite:
+        fin = {"ok": False, "erreur": "limite"}
     except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException, ValueError):
         fin = {"ok": False, "erreur": "reseau"}
     print(json.dumps(fin, ensure_ascii=False), flush=True)
