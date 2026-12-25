@@ -2,7 +2,7 @@
 """Météo sans clé d'API.
 
 meteo.py chercher <ville>      -> liste JSON de lieux
-meteo.py prevoir <lat> <lon>   -> temps actuel + 3 jours (Open-Meteo, repli MET Norway)
+meteo.py prevoir <lat> <lon>   -> temps actuel, prochaines heures et 3 jours (Open-Meteo, repli MET Norway)
 meteo.py wttr <langue> [<lat> <lon>]  -> comme le HUD de Caelestia : wttr.in, lieu deviné sans ville
 """
 import datetime
@@ -43,12 +43,16 @@ def etat_wmo(c):
 
 def open_meteo(lat, lon):
     r = get("https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode({
-        "latitude": lat, "longitude": lon, "timezone": "auto", "forecast_days": 3,
+        "latitude": lat, "longitude": lon, "timezone": "auto", "forecast_days": 3, "forecast_hours": 7,
         "current": "temperature_2m,relative_humidity_2m,weather_code,is_day",
+        "hourly": "temperature_2m,weather_code,is_day",
         "daily": "temperature_2m_max,temperature_2m_min,weather_code"}))
-    c, d = r["current"], r["daily"]
+    c, d, h = r["current"], r["daily"], r["hourly"]
+    # heure locale du lieu : « 2026-12-25T14:00 »
     return {"temp": round(c["temperature_2m"]), "humidite": round(c["relative_humidity_2m"]),
             "etat": etat_wmo(int(c["weather_code"])), "jour": bool(c["is_day"]),
+            "heures": [{"heure": int(t[11:13]), "temp": round(a), "etat": etat_wmo(int(k)), "jour": bool(j)}
+                       for t, a, k, j in zip(h["time"], h["temperature_2m"], h["weather_code"], h["is_day"])],
             "jours": [{"date": j, "max": round(a), "min": round(b), "etat": etat_wmo(int(k))}
                       for j, a, b, k in zip(d["time"], d["temperature_2m_max"], d["temperature_2m_min"], d["weather_code"])]}
 
@@ -78,8 +82,11 @@ def met_norway(lat, lon):
         jours.setdefault(t.date().isoformat(), []).append((abs(t.hour - 13), e["data"]["instant"]["details"]["air_temperature"], symbole(e)))
     c = serie[0]["data"]["instant"]["details"]
     s = symbole(serie[0])
+    heures = [(datetime.datetime.fromisoformat(e["time"].replace("Z", "+00:00")) + datetime.timedelta(hours=round(lon / 15)), e) for e in serie[:7]]
     return {"temp": round(c["air_temperature"]), "humidite": round(c["relative_humidity"]),
             "etat": etat_met(s), "jour": not s.endswith("_night"),
+            "heures": [{"heure": t.hour, "temp": round(e["data"]["instant"]["details"]["air_temperature"]),
+                        "etat": etat_met(symbole(e)), "jour": not symbole(e).endswith("_night")} for t, e in heures],
             "jours": [{"date": j, "max": round(max(x[1] for x in v)), "min": round(min(x[1] for x in v)), "etat": etat_met(min(v)[2])}
                       for j, v in list(jours.items())[:3]]}
 

@@ -1,0 +1,11 @@
+{
+  "format": "tokimy-theme",
+  "version": 1,
+  "nom": "Givre",
+  "auteur": "Tokimy",
+  "widgets": [
+    {"type": "verre-calendrier", "x": 0.025, "y": 0.045, "ancre": "haut-gauche", "matiere": "givre"},
+    {"type": "verre-meteo", "x": 0.025, "y": 0.23, "ancre": "haut-gauche", "matiere": "givre"},
+    {"type": "verre-musique", "x": 0.025, "y": 0.43, "ancre": "haut-gauche", "matiere": "givre"}
+  ]
+}

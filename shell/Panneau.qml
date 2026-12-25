@@ -11,6 +11,7 @@ Rectangle {
     property string onglet: "widgets"
     property bool dansGalerie: true
     readonly property var w: Tokimy.widget(Tokimy.selection)
+    readonly property bool verre: (w?.type ?? "").startsWith("verre-")
     function regler(v: var): void { if (w) Tokimy.regler(w.id, v); }
 
     radius: 18
@@ -103,9 +104,10 @@ Rectangle {
                 width: parent.width
                 spacing: 14
 
-                // Les widgets de Tokimy, puis ceux au style du HUD de Caelestia
+                // Les widgets de Tokimy, les cartes en verre, puis ceux au style du HUD de Caelestia
                 Repeater {
-                    model: [[Tokimy.tr("Ajouter", "Add"), Tokimy.ajoutables], [Tokimy.tr("Style HUD de Caelestia", "Caelestia HUD style"), Tokimy.ajoutablesHud]]
+                    model: [[Tokimy.tr("Ajouter", "Add"), Tokimy.ajoutables], [Tokimy.tr("Cartes en verre (style macOS)", "Glass cards (macOS style)"), Tokimy.ajoutablesVerre],
+                        [Tokimy.tr("Style HUD de Caelestia", "Caelestia HUD style"), Tokimy.ajoutablesHud]]
                     Column {
                         id: groupe
                         required property var modelData
@@ -246,13 +248,14 @@ Rectangle {
                         Btn { anchors.right: parent.right; icone: "delete"; texte: Tokimy.tr("Supprimer", "Delete"); onClic: Tokimy.supprimer(p.w.id) }
                     }
                     Zone {
-                        readonly property string voulu: p.w?.type === "texte" ? p.w.contenu : ""
-                        visible: p.w?.type === "texte"
+                        readonly property bool utile: p.w?.type === "texte" || p.w?.type === "verre-texte"
+                        readonly property string voulu: utile ? p.w.contenu : ""
+                        visible: utile
                         width: parent.width
                         indice: Tokimy.tr("Votre texte", "Your text")
                         onVouluChanged: if (texte !== voulu) texte = voulu
                         Component.onCompleted: texte = voulu
-                        onTexteChanged: if (p.w?.type === "texte" && texte !== voulu) p.regler({ contenu: texte })
+                        onTexteChanged: if (utile && texte !== voulu) p.regler({ contenu: texte })
                     }
                     Champ {
                         id: precis
@@ -290,7 +293,7 @@ Rectangle {
                         }
                     }
                     Bascule {
-                        visible: p.w?.type === "musique" || p.w?.type === "hud-musique"
+                        visible: p.w?.type === "musique" || p.w?.type === "hud-musique" || p.w?.type === "verre-musique"
                         width: parent.width
                         nom: Tokimy.tr("Paroles", "Lyrics")
                         aide: Tokimy.tr("Elles défilent avec la musique. Le titre et l'artiste sont envoyés à LRCLIB.", "They follow the music. The title and artist are sent to LRCLIB.")
@@ -298,8 +301,50 @@ Rectangle {
                         onChange: v => p.regler({ contenu: v ? "paroles" : "" })
                     }
                     Note {
-                        visible: (p.w?.type === "musique" || p.w?.type === "hud-musique") && p.w.contenu === "paroles"
+                        visible: (p.w?.type === "musique" || p.w?.type === "hud-musique" || p.w?.type === "verre-musique") && p.w.contenu === "paroles"
                         text: Tokimy.tr("Pour mettre les vôtres : un fichier « Artiste - Titre.lrc » dans ", "To use your own: an \"Artist - Title.lrc\" file in ") + `${Tokimy.donnees}/paroles`.replace(Tokimy.home, "~")
+                    }
+                    // Compte à rebours : un nom et une date, écrite comme dans la langue choisie
+                    Column {
+                        id: compte
+                        readonly property string voulu: p.w?.type === "verre-compte" ? p.w.contenu : ""
+                        property bool erreur: false
+                        visible: p.w?.type === "verre-compte"
+                        width: parent.width
+                        spacing: 10
+                        function remplir(): void {
+                            const m = /^(?:(\d{4})-)?(\d{2})-(\d{2})(?: (.*))?$/.exec(voulu);
+                            nomCompte.texte = m?.[4] ?? "";
+                            dateCompte.texte = !m ? "" : (Tokimy.francais ? `${m[3]}/${m[2]}` : `${m[2]}/${m[3]}`) + (m[1] ? `/${m[1]}` : "");
+                            erreur = false;
+                        }
+                        onVouluChanged: remplir()
+                        Component.onCompleted: remplir()
+                        // « 25/12 », « 25.12.2027 », « 25-12 » ; mois d'abord en anglais
+                        function lire(t: string): string {
+                            const m = /^\s*(\d{1,2})\s*[\/.\- ]\s*(\d{1,2})(?:\s*[\/.\- ]\s*(\d{4}))?\s*$/.exec(t);
+                            if (!m)
+                                return "";
+                            const jour = Number(Tokimy.francais ? m[1] : m[2]), mois = Number(Tokimy.francais ? m[2] : m[1]);
+                            const essai = new Date(m[3] ? Number(m[3]) : 2024, mois - 1, jour); // 2024 : le 29 février existe
+                            if (essai.getMonth() !== mois - 1 || essai.getDate() !== jour)
+                                return "";
+                            const md = `${String(mois).padStart(2, "0")}-${String(jour).padStart(2, "0")}`;
+                            return m[3] ? `${m[3]}-${md}` : md;
+                        }
+                        function appliquer(): void {
+                            const d = lire(dateCompte.texte), n = nomCompte.texte.replace(/\s+/g, " ").trim().slice(0, 60);
+                            erreur = d === "";
+                            if (!erreur)
+                                p.regler({ contenu: n ? `${d} ${n}` : d });
+                        }
+                        Champ { id: nomCompte; width: parent.width; indice: Tokimy.tr("Nom : Noël, Vacances…", "Name: Christmas, Holidays…"); onValide: compte.appliquer() }
+                        Champ { id: dateCompte; width: parent.width; indice: Tokimy.tr("Date : 25/12, ou 25/12/2027", "Date: 12/25, or 12/25/2027"); onValide: compte.appliquer() }
+                        Btn { icone: "check"; texte: Tokimy.tr("Appliquer", "Apply"); onClic: compte.appliquer() }
+                        Note {
+                            text: compte.erreur ? Tokimy.tr("Date incomprise. Exemple : 25/12 ou 25/12/2027.", "Date not understood. Example: 12/25 or 12/25/2027.")
+                                : Tokimy.tr("Sans année, le compte repart chaque année.", "Without a year, it starts again every year.")
+                        }
                     }
                     Bascule {
                         visible: p.w?.type === "hud-github"
@@ -381,6 +426,18 @@ Rectangle {
                     Bascule { width: parent.width; nom: Tokimy.tr("Ombre", "Shadow"); valeur: p.w?.ombre ?? true; onChange: v => p.regler({ ombre: v }) }
                     Curseur { width: parent.width; nom: Tokimy.tr("Taille", "Size"); bas: 0.3; haut: 4; valeur: p.w?.taille ?? 1; onChange: v => p.regler({ taille: v }) }
                     Curseur { width: parent.width; nom: Tokimy.tr("Opacité", "Opacity"); bas: 0.1; haut: 1; valeur: p.w?.opacite ?? 1; onChange: v => p.regler({ opacite: v }) }
+
+                    Titre { visible: p.verre; text: Tokimy.tr("Matière du verre", "Glass material") }
+                    Flow {
+                        visible: p.verre
+                        width: parent.width
+                        spacing: 8
+                        Repeater {
+                            model: [["clair", Tokimy.tr("Clair", "Clear")], ["givre", Tokimy.tr("Givré", "Frosted")], ["sombre", Tokimy.tr("Sombre", "Dark")], ["teinte", Tokimy.tr("Teinté", "Tinted")]]
+                            Btn { required property var modelData; texte: modelData[1]; actif: p.w?.matiere === modelData[0]; onClic: p.regler({ matiere: modelData[0] }) }
+                        }
+                    }
+                    Note { visible: p.verre; text: Tokimy.tr("Le fond d'écran est flouté derrière la carte. La couleur ci-dessous colore le texte du verre clair.", "The wallpaper is blurred behind the card. The color below tints the text of clear glass.") }
 
                     Titre { text: Tokimy.tr("Couleur", "Color") }
                     Flow {

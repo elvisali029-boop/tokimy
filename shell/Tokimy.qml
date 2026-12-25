@@ -53,7 +53,13 @@ Singleton {
         { type: "hud-github", nom: "GitHub", fichier: "HudGithub.qml", icone: "commit", horloge: false, hud: true },
         { type: "hud-musique", nom: tr("En lecture", "Now playing"), fichier: "HudMusique.qml", icone: "music_note", horloge: false, hud: true },
         { type: "hud-horloge", nom: tr("Horloge", "Clock"), fichier: "HudHorloge.qml", icone: "schedule", horloge: true, hud: true },
-        { type: "hud-degrade", nom: tr("Dégradé de contraste", "Contrast gradient"), fichier: "HudDegrade.qml", icone: "gradient", horloge: false, hud: true, exemple: "gauche" }
+        { type: "hud-degrade", nom: tr("Dégradé de contraste", "Contrast gradient"), fichier: "HudDegrade.qml", icone: "gradient", horloge: false, hud: true, exemple: "gauche" },
+        // Cartes en verre dépoli, dans l'esprit des widgets de macOS : voir CarteVerre.qml
+        { type: "verre-meteo", nom: tr("Météo", "Weather"), fichier: "VerreMeteo.qml", icone: "partly_cloudy_day", horloge: false, verre: true },
+        { type: "verre-musique", nom: tr("En lecture", "Now playing"), fichier: "VerreMusique.qml", icone: "music_note", horloge: false, verre: true },
+        { type: "verre-calendrier", nom: tr("Calendrier", "Calendar"), fichier: "VerreCalendrier.qml", icone: "calendar_month", horloge: false, verre: true },
+        { type: "verre-compte", nom: tr("Compte à rebours", "Countdown"), fichier: "VerreCompte.qml", icone: "hourglass_top", horloge: false, verre: true, exemple: tr("01-01 Nouvel an", "01-01 New Year") },
+        { type: "verre-texte", nom: tr("Étiquette", "Label"), fichier: "VerreTexte.qml", icone: "label", horloge: false, verre: true, exemple: "Tokimy" }
     ]
     // Widgets de l'utilisateur : des fichiers QML dans ce dossier
     readonly property string dossierPerso: config.replace(/[^\/]*$/, "") + "widgets"
@@ -61,7 +67,8 @@ Singleton {
     property var persosRefuses: []
     function nomPerso(f: string): string { return f.replace(/\.qml$/, "").replace(/[-_]+/g, " "); }
     readonly property var ajoutablesHud: catalogue.filter(c => c.hud)
-    readonly property var ajoutables: catalogue.filter(c => c.type !== "perso" && !c.hud)
+    readonly property var ajoutablesVerre: catalogue.filter(c => c.verre)
+    readonly property var ajoutables: catalogue.filter(c => c.type !== "perso" && !c.hud && !c.verre)
         .concat(persos.map(f => ({ type: "perso", nom: nomPerso(f), icone: "extension", contenu: f })))
     function source(w: var): string {
         if (w.type === "perso")
@@ -75,8 +82,12 @@ Singleton {
     function contenuValide(w: var): string {
         const c = typeof w.contenu === "string" ? w.contenu.slice(0, 4000) : "";
         // rien n'est envoyé ni montré sans l'accord de l'utilisateur : les thèmes n'emportent pas ces choix
-        if (w.type === "musique" || w.type === "hud-musique")
+        if (w.type === "musique" || w.type === "hud-musique" || w.type === "verre-musique")
             return c === "paroles" ? c : "";
+        if (w.type === "verre-compte") // « MM-JJ Nom » chaque année, « AAAA-MM-JJ Nom » une fois
+            return /^(\d{4}-)?(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])( [^\n]{1,60})?$/.test(c) ? c : "01-01";
+        if (w.type === "verre-texte")
+            return c.slice(0, 200);
         if (w.type === "hud-github")
             return c === "prives" ? c : "";
         if (w.type === "hud-degrade") // côté, puis largeur et opacité facultatives : « droite 640 0.62 »
@@ -117,6 +128,7 @@ Singleton {
                 couleur: /^(auto|accent|fond[1-5]|shell[1-3]|blanc|noir|#[0-9a-fA-F]{6})$/.test(w.couleur) ? w.couleur : "auto",
                 ombre: w.ombre !== false, profondeur: w.profondeur === true,
                 ancre: /^(centre|haut|bas|gauche|droite|(haut|bas)-(gauche|droite))$/.test(w.ancre) ? w.ancre : "centre",
+                matiere: /^(clair|givre|sombre|teinte)$/.test(w.matiere) ? w.matiere : "clair", // cartes en verre
                 contenu: contenuValide(w), intervalle: Math.round(borne(w.intervalle, 1, 86400, 30))
             };
         });
@@ -241,8 +253,9 @@ Singleton {
             return;
         const id = `n${Date.now()}`;
         const decalage = widgets.length % 5 * 0.03;
-        // par défaut, la couleur principale du thème du shell (ou « auto » s'il n'y en a pas)
-        appliquer(widgets.concat(normaliser([{ id: id, type: type, contenu: contenu || m.exemple || "", x: 0.42 + decalage, y: 0.42 + decalage, couleur: "shell1" }])), "");
+        // par défaut, la couleur principale du thème du shell (ou « auto » s'il n'y en a pas) ;
+        // sur le verre clair, « auto » : le texte se lit toujours sur ce qu'il y a derrière
+        appliquer(widgets.concat(normaliser([{ id: id, type: type, contenu: contenu || m.exemple || "", x: 0.42 + decalage, y: 0.42 + decalage, couleur: m.verre ? "auto" : "shell1" }])), "");
         selection = id;
     }
     function supprimer(id: string): void {
@@ -835,7 +848,7 @@ Singleton {
     property var meteo: null
     property var lieux: []
     property string etatRecherche: "" // "", "cours", "vide", "erreur"
-    readonly property bool veutMeteo: ville !== null && present("meteo")
+    readonly property bool veutMeteo: ville !== null && (present("meteo") || present("verre-meteo"))
 
     Script { id: meteoProc }
     Script { id: villeProc }
@@ -1095,7 +1108,7 @@ Singleton {
     readonly property real progression: lecteur && lecteur.length > 0 ? Math.min(1, lecteur.position / lecteur.length) : 0
     Timer {
         interval: r.paroles.length ? 200 : 1000
-        running: (r.lecteur?.isPlaying ?? false) && (r.present("musique") || r.present("hud-musique"))
+        running: (r.lecteur?.isPlaying ?? false) && (r.present("musique") || r.present("hud-musique") || r.present("verre-musique"))
         repeat: true
         onTriggered: r.lecteur.positionChanged()
     }
@@ -1103,7 +1116,7 @@ Singleton {
     // Paroles : [[ms, texte], ...], voir scripts/paroles.py
     property var paroles: []
     property string etatParoles: "" // "", "cours", "vide", "erreur"
-    readonly property bool veutParoles: charge && widgets.some(w => w.contenu === "paroles" && (w.type === "musique" || w.type === "hud-musique" && !parolesCachees))
+    readonly property bool veutParoles: charge && widgets.some(w => w.contenu === "paroles" && (w.type === "musique" || w.type === "verre-musique" || w.type === "hud-musique" && !parolesCachees))
     property bool parolesCachees: false // bouton du widget « En lecture »
     readonly property string morceau: veutParoles && lecteur?.trackTitle ? [lecteur.trackArtist, lecteur.trackTitle, Math.round(lecteur.length)].join("\n") : ""
     readonly property int ligneParole: {

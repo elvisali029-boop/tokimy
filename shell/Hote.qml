@@ -9,7 +9,7 @@ Item {
     property bool edition: false
     property bool applique: false // autre écran pendant l'édition : montre ce qui est appliqué, pas le brouillon
     property real echelle: 1
-    readonly property var cfg: (applique ? Tokimy.appliques.find(w => w.id === wid) : Tokimy.widget(wid)) ?? ({ type: "", x: 0.5, y: 0.5, taille: 1, opacite: 1, police: "", couleur: "auto", ombre: true, profondeur: false, contenu: "", intervalle: 30 })
+    readonly property var cfg: (applique ? Tokimy.appliques.find(w => w.id === wid) : Tokimy.widget(wid)) ?? ({ type: "", x: 0.5, y: 0.5, taille: 1, opacite: 1, police: "", couleur: "auto", ombre: true, profondeur: false, matiere: "clair", contenu: "", intervalle: 30 })
     readonly property bool interactif: cfg.type === "musique" || contenu.item?.interactif === true
     readonly property Region region: Region { item: hote }
     readonly property bool glisse: souris.drag_
@@ -80,6 +80,9 @@ Item {
             lier("ombreLignes", () => hote.cfg.ombre);
             lier("police", () => hote.cfg.police || "Rubik");
             lier("intervalle", () => hote.cfg.intervalle);
+            // cartes en verre : leur place à l'écran, pour flouter le bon morceau du fond d'écran
+            lier("place", () => Qt.rect(hote.x, hote.y, hote.parent?.width ?? 0, hote.parent?.height ?? 0));
+            lier("matiere", () => hote.cfg.matiere ?? "clair");
             if (hote.cfg.type !== "perso")
                 lier("contenu", () => hote.cfg.contenu);
         }
