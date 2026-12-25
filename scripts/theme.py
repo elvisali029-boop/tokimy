@@ -22,12 +22,15 @@ from pathlib import Path
 
 TYPES = {"verrou", "verre", "geante", "empilee", "analogique", "mots", "anneau", "kanji", "anime", "meteo", "systeme", "musique", "agenda", "github", "texte",
          "hud-meteo", "hud-taches", "hud-agenda", "hud-systeme", "hud-github",
-         "hud-musique", "hud-horloge", "hud-degrade"}
+         "hud-musique", "hud-horloge", "hud-degrade",
+         "verre-meteo", "verre-musique", "verre-calendrier", "verre-compte", "verre-texte"}
 # Propres à cet ordinateur : jamais exportés, jamais acceptés depuis un thème, gardés à l'import
 LOCAUX = {"image", "commande", "conky", "perso"}
 COULEUR = re.compile(r"auto|accent|fond[1-5]|shell[1-3]|blanc|noir|#[0-9a-fA-F]{6}")
 ANCRE = re.compile(r"centre|haut|bas|gauche|droite|(haut|bas)-(gauche|droite)")
 DEGRADE = re.compile(r"(gauche|droite)( \d{2,4} (0(\.\d+)?|1))?")
+MATIERE = re.compile(r"clair|givre|sombre|teinte")
+COMPTE = re.compile(r"(\d{4}-)?(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])( [^\n]{1,60})?")
 NOM_QML = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\.qml")
 DEPOT = "https://github.com/elvisali029-boop/tokimy"
 MAX_OCTETS, MAX_WIDGETS = 256 * 1024, 40
@@ -76,6 +79,14 @@ def nettoyer(widgets):
         if w["type"] == "hud-degrade":
             c = w.get("contenu")
             propres[-1]["contenu"] = c if isinstance(c, str) and DEGRADE.fullmatch(c) else "gauche"
+        if w["type"].startswith("verre-"):
+            m = w.get("matiere")
+            propres[-1]["matiere"] = m if isinstance(m, str) and MATIERE.fullmatch(m) else "clair"
+        if w["type"] == "verre-compte":
+            c = w.get("contenu")
+            propres[-1]["contenu"] = c if isinstance(c, str) and COMPTE.fullmatch(c) else "01-01"
+        if w["type"] == "verre-texte" and isinstance(w.get("contenu"), str):
+            propres[-1]["contenu"] = "\n".join(texte(l, 200) for l in w["contenu"].split("\n"))[:200]
         if w["type"] == "texte" and isinstance(w.get("contenu"), str):
             propres[-1]["contenu"] = "\n".join(texte(l, 4000) for l in w["contenu"].split("\n"))[:4000]
     return propres

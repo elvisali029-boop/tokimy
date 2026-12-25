@@ -28,6 +28,7 @@ Tokimy pose une petite couche de widgets sur votre bureau. Choisissez une horlog
 
 - **8 horloges** : classique, empilée, aiguilles, anneau, en toutes lettres, japonaise (kanji à la verticale), et deux dans l'esprit de l'écran verrouillé d'iOS 26 : *Verre* (chiffres translucides au liseré lumineux) et *Géante* (chiffres étirés, faits pour l'effet de profondeur)
 - **6 widgets** : météo, système, musique, agenda, contributions GitHub, sorties anime
+- **Cartes en verre** dans l'esprit des widgets de macOS : météo heure par heure, lecture en cours avec paroles, calendrier du mois, compte à rebours et étiquette. Le fond d'écran est vraiment flouté derrière chaque carte, en quatre matières : *clair*, *givré*, *sombre* ou *teinté* aux couleurs du fond. Trois thèmes de la galerie les utilisent : **Verre**, **Givre** et **Verre sombre**
 - **Vos propres widgets** : texte, image ou GIF animé, résultat d'une commande, configuration conky, ou n'importe quel fichier QML
 - **Effet de profondeur** : un détourage par IA, sur votre ordinateur, place le sujet du fond d'écran devant les widgets choisis
 - **Éditeur à la souris** : position, taille, police, couleur, opacité, ombre, profondeur, avec annulation
@@ -75,6 +76,8 @@ Ensuite, ouvrez **Tokimy** depuis le menu des applications. Clic droit : affiche
 | **Agenda** | Les événements de la semaine par jour, avec « dans 25 min » pour le prochain | Adresses iCal (« adresse secrète au format iCal » de Google Agenda, Nextcloud, Proton, Outlook, `webcal://`), fichiers `.ics`, ou [khal](https://github.com/pimutils/khal) |
 | **GitHub** | Vos contributions des 26 dernières semaines dans la couleur du widget, avec total, série et record | La page publique de votre profil. Sans jeton |
 | **Sorties anime** | Les prochains épisodes avec le temps restant, à votre heure | [AniList](https://anilist.co) |
+
+Les **cartes en verre** (section *Cartes en verre* dans *Widgets*) reprennent les mêmes sources : la météo d'Open-Meteo avec les cinq prochaines heures, le lecteur MPRIS et les paroles de LRCLIB si vous les activez. Le **compte à rebours** se règle avec un nom et une date : sans année (« 25/12 »), il repart chaque année. Choisissez la matière de chaque carte dans l'éditeur ; sur un fond animé, le verre n'est pas flouté mais voilé plus fort.
 
 L'agenda gère les répétitions, les dates sautées ou déplacées et les fuseaux horaires, et garde le dernier état hors connexion. Pour l'horloge japonaise, il faut une police japonaise, par exemple Noto Sans CJK ; le thème **Otaku** de la galerie l'associe aux sorties anime.
 

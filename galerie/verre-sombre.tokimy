@@ -1,0 +1,12 @@
+{
+  "format": "tokimy-theme",
+  "version": 1,
+  "nom": "Verre sombre",
+  "auteur": "Tokimy",
+  "widgets": [
+    {"type": "verrou", "x": 0.5, "y": 0.18, "profondeur": true},
+    {"type": "verre-meteo", "x": 0.27, "y": 0.95, "ancre": "bas", "matiere": "sombre"},
+    {"type": "verre-musique", "x": 0.5, "y": 0.95, "ancre": "bas", "matiere": "sombre"},
+    {"type": "verre-calendrier", "x": 0.73, "y": 0.95, "ancre": "bas", "matiere": "sombre"}
+  ]
+}

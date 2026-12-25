@@ -28,6 +28,7 @@ Tokimy is a small, friendly widget layer for your desktop. Pick a clock, drop a 
 
 - **8 clocks**: classic, stacked, analog, ring, in words, Japanese (vertical kanji), and two inspired by the iOS 26 lock screen: *Glass* (translucent digits with a light rim) and *Tall* (stretched digits for the depth effect)
 - **6 widgets**: weather, system, music, calendar, GitHub contributions, upcoming anime
+- **Glass cards** in the spirit of macOS widgets: hourly weather, now playing with lyrics, month calendar, countdown and label. The wallpaper is truly blurred behind each card, in four materials: *clear*, *frosted*, *dark* or *tinted* with the wallpaper's colors. Three gallery themes use them: **Verre**, **Givre** and **Verre sombre**
 - **Your own widgets**: text, image or animated GIF, the output of a command, a conky config, or any QML file
 - **Depth effect**: a local AI cutout puts your wallpaper's subject in front of the widgets you choose
 - **Mouse editor**: position, size, font, color, opacity, shadow, depth, with undo
@@ -77,6 +78,8 @@ From now on, open **Tokimy** from your app launcher. Right-click it to show or h
 | **Calendar** | This week's events by day, with "in 25 min" for the next one | iCal links (Google Calendar's *secret address in iCal format*, Nextcloud, Proton, Outlook, `webcal://`), `.ics` files, or [khal](https://github.com/pimutils/khal) |
 | **GitHub** | Your last 26 weeks of contributions in the widget's color, with total, streak and best streak | Your public profile page. No token |
 | **Upcoming anime** | Next episodes with time left, in your time zone | [AniList](https://anilist.co) |
+
+The **glass cards** (*Glass cards* section in *Widgets*) use the same sources: Open-Meteo weather with the next five hours, the MPRIS player, and LRCLIB lyrics if you turn them on. The **countdown** takes a name and a date: without a year ("12/25"), it starts again every year. Pick each card's material in the editor; on an animated wallpaper, the glass isn't blurred but gets a stronger veil.
 
 The calendar handles recurring events, skipped and moved occurrences, and time zones, and keeps the last state when you're offline.
 

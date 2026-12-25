@@ -1,0 +1,13 @@
+{
+  "format": "tokimy-theme",
+  "version": 1,
+  "nom": "Verre",
+  "auteur": "Tokimy",
+  "widgets": [
+    {"type": "verre", "x": 0.5, "y": 0.3, "profondeur": true},
+    {"type": "verre-meteo", "x": 0.03, "y": 0.05, "ancre": "haut-gauche"},
+    {"type": "verre-calendrier", "x": 0.97, "y": 0.05, "ancre": "haut-droite"},
+    {"type": "verre-musique", "x": 0.03, "y": 0.95, "ancre": "bas-gauche"},
+    {"type": "verre-compte", "x": 0.97, "y": 0.95, "ancre": "bas-droite", "contenu": "01-01 Nouvel an"}
+  ]
+}
