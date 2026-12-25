@@ -1,0 +1,10 @@
+{
+  "format": "tokimy-theme",
+  "version": 1,
+  "nom": "Années 80",
+  "auteur": "Tokimy",
+  "widgets": [
+    {"type": "lcd", "x": 0.06, "y": 0.08, "ancre": "haut-gauche"},
+    {"type": "verre-meteo", "x": 0.06, "y": 0.92, "ancre": "bas-gauche", "matiere": "sombre"}
+  ]
+}

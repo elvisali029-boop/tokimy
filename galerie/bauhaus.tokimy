@@ -1,0 +1,10 @@
+{
+  "format": "tokimy-theme",
+  "version": 1,
+  "nom": "Bauhaus",
+  "auteur": "Tokimy",
+  "widgets": [
+    {"type": "bauhaus", "x": 0.82, "y": 0.34, "taille": 1.1},
+    {"type": "verre-calendrier", "x": 0.82, "y": 0.72, "matiere": "givre"}
+  ]
+}

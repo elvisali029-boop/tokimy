@@ -1,0 +1,10 @@
+{
+  "format": "tokimy-theme",
+  "version": 1,
+  "nom": "Néon",
+  "auteur": "Tokimy",
+  "widgets": [
+    {"type": "neon", "x": 0.5, "y": 0.38, "taille": 1.2, "profondeur": true},
+    {"type": "verre-musique", "x": 0.5, "y": 0.94, "ancre": "bas", "matiere": "sombre"}
+  ]
+}
