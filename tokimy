@@ -120,6 +120,7 @@ Usage : tokimy <commande>
   export <fichier>      enregistrer le thème actuel (.tokimy)
   import <fichier>      appliquer un thème (remplace les widgets actuels)
   setup-depth           installer l'effet de profondeur (environ 171 Mo + dépendances)
+  autostart [on|off]    démarrer Tokimy avec la session (sans argument : voir l'état)
   installer             ajouter Tokimy au menu des applications et la commande tokimy
   desinstaller          les retirer (vos réglages et thèmes sont gardés)
   status                vérifier l'installation
@@ -128,6 +129,46 @@ A
 applications="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 icones="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps"
 lanceur="$HOME/.local/bin/tokimy"
+
+# Démarrage avec la session : une entrée dans le dossier standard ~/.config/autostart, que lancent
+# uwsm (le lanceur conseillé pour Hyprland), GNOME, KDE ou dex. Hyprland lancé seul l'ignore.
+demarrage="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/tokimy.desktop"
+session_autostart() { systemctl --user is-active --quiet graphical-session.target 2>/dev/null; }
+
+autostart() {
+    case "${1:-}" in
+        on)
+            mkdir -p "$(dirname "$demarrage")"
+            # Chemin entre guillemets : il peut contenir des espaces
+            cat > "$demarrage" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=Tokimy
+Comment=Show the Tokimy desktop widgets
+Comment[fr]=Afficher les widgets de bureau Tokimy
+Exec="$ici/tokimy" start
+Icon=tokimy
+Terminal=false
+NoDisplay=true
+DESKTOP
+            echo "Tokimy démarrera avec la session."
+            session_autostart || echo "Votre session ne semble pas lancer les applications au démarrage (Hyprland sans uwsm ?) : ajoutez « exec-once = tokimy start » à la configuration de Hyprland."
+            ;;
+        off)
+            rm -f "$demarrage"
+            echo "Tokimy ne démarrera plus avec la session."
+            ;;
+        --json)
+            printf '{"actif": %s, "session": %s}\n' "$([[ -f $demarrage ]] && echo true || echo false)" \
+                "$(session_autostart && echo true || echo false)"
+            ;;
+        "")
+            if [[ -f $demarrage ]]; then echo "Démarrage avec la session : activé ($demarrage)"
+            else echo "Démarrage avec la session : désactivé (tokimy autostart on pour l'activer)"; fi
+            ;;
+        *) aide; exit 2 ;;
+    esac
+}
 
 installer() {
     mkdir -p "$applications" "$icones" "$(dirname "$lanceur")"
@@ -163,7 +204,7 @@ DESKTOP
 }
 
 desinstaller() {
-    rm -f "$applications/tokimy.desktop" "$icones/tokimy.svg"
+    rm -f "$applications/tokimy.desktop" "$icones/tokimy.svg" "$demarrage"
     if [[ -L $lanceur && "$(readlink -f "$lanceur")" == "$ici/tokimy" ]]; then rm -f "$lanceur"; fi
     command -v update-desktop-database >/dev/null && update-desktop-database -q "$applications" || true
     echo "Tokimy est retiré du menu. Réglages et thèmes gardés dans $(dirname "$config") et $donnees."
@@ -172,6 +213,7 @@ desinstaller() {
 case "${1:-aide}" in
     installer) installer ;;
     desinstaller) desinstaller ;;
+    autostart) autostart "${2:-}" ;;
     start) demarrer ;;
     basculer) if tourne; then exec "$ici/tokimy" stop; else demarrer; fi ;;
     stop)
@@ -297,6 +339,7 @@ case "${1:-aide}" in
         etat "police Material Symbols Rounded" bash -c 'fc-list | grep "Material Symbols Rounded"'
         etat "profondeur : moteur" "$donnees/venv/bin/python" -c 'import onnxruntime, PIL, numpy'
         etat "profondeur : modèle" test -s "$donnees/isnet-general-use.onnx"
+        if [[ -f $demarrage ]]; then echo "ok      démarrage avec la session"; else echo "non     démarrage avec la session (tokimy autostart on)"; fi
         if tourne; then echo "Tokimy tourne"; else echo "Tokimy est arrêté"; fi ;;
     -h|--help|help|aide) aide ;;
     *) aide >&2; exit 2 ;;

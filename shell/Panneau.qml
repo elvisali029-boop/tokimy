@@ -717,6 +717,18 @@ Rectangle {
                     Btn { texte: "Français"; actif: Tokimy.francais; onClic: Installation.choisirLangue("fr") }
                 }
                 Bascule { width: parent.width; nom: Tokimy.tr("Heure sur 24 h", "24-hour clock"); valeur: Tokimy.heure24; onChange: v => { Tokimy.heure24 = v; Tokimy.sauver(); } }
+                Bascule {
+                    width: parent.width
+                    nom: Tokimy.tr("Démarrer avec la session", "Start with the session")
+                    aide: Tokimy.tr("Les widgets s'affichent dès l'ouverture de la session, sans ouvrir Tokimy.", "The widgets show up as soon as you log in, without opening Tokimy.")
+                    valeur: Tokimy.demarrage.actif === true
+                    onChange: v => Tokimy.reglerDemarrage(v)
+                }
+                Note {
+                    visible: Tokimy.demarrage.actif === true && Tokimy.demarrage.session === false
+                    text: Tokimy.tr("Votre session ne semble pas lancer les applications au démarrage (Hyprland sans uwsm ?). Ajoutez « exec-once = tokimy start » à la configuration de Hyprland.",
+                        "Your session doesn't seem to run startup applications (Hyprland without uwsm?). Add “exec-once = tokimy start” to your Hyprland config.")
+                }
 
                 // ---------- Mises à jour et modèle de profondeur ----------
                 Titre { text: "Tokimy" }

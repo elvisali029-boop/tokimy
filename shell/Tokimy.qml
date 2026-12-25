@@ -284,6 +284,7 @@ Singleton {
             listerPersos();
             listerExistants();
             listerConkys();
+            lireDemarrage();
             if (sauvegarde.running)
                 ecrire();
             historique = [];
@@ -430,6 +431,16 @@ Singleton {
     Script { id: existantsProc }
     function listerExistants(): void {
         existantsProc.lancer([commande, "existants"], v => { r.existants = v.widgets ?? []; });
+    }
+    // Démarrage avec la session (entrée dans ~/.config/autostart) ; session : la session lance ces entrées
+    property var demarrage: ({ actif: false, session: true })
+    Script { id: demarrageProc }
+    function lireDemarrage(): void {
+        demarrageProc.lancer([commande, "autostart", "--json"], v => { r.demarrage = v ?? r.demarrage; });
+    }
+    function reglerDemarrage(oui: bool): void {
+        demarrageProc.lancer(["sh", "-c", '"$0" autostart "$1" >/dev/null 2>&1 </dev/null; "$0" autostart --json',
+            commande, oui ? "on" : "off"], v => { r.demarrage = v ?? r.demarrage; });
     }
     property var conkys: ({ installe: true, fichiers: [] })
     Script { id: conkyProc }
