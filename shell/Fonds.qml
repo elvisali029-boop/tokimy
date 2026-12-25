@@ -9,6 +9,7 @@ Singleton {
     id: f
 
     readonly property string script: `${Quickshell.shellDir}/../scripts/fonds.py`
+    property string vue: "images"     // onglet Fonds : "images" ou "animes"
 
     // ---------- Catalogue Wallhaven ----------
     property var resultats: []        // { id, miniature, resolution, octets, categorie, couleur, chemin }
