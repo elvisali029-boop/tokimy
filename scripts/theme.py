@@ -24,7 +24,8 @@ TYPES = {"verrou", "verre", "geante", "empilee", "analogique", "mots", "anneau",
          "volets", "neon", "lcd", "led", "binaire", "terminal", "bauhaus", "contour", "editorial", "journee", "romaine", "orbites", "cote", "anime", "meteo", "systeme", "musique", "agenda", "github", "texte",
          "hud-meteo", "hud-taches", "hud-agenda", "hud-systeme", "hud-github",
          "hud-musique", "hud-horloge", "hud-degrade",
-         "verre-meteo", "verre-musique", "verre-calendrier", "verre-compte", "verre-texte"}
+         "verre-meteo", "verre-musique", "verre-calendrier", "verre-compte", "verre-texte",
+         "verre-meteo-mini", "verre-musique-mini", "verre-jourj"}
 # Propres à cet ordinateur : jamais exportés, jamais acceptés depuis un thème, gardés à l'import
 LOCAUX = {"image", "commande", "conky", "perso"}
 COULEUR = re.compile(r"auto|accent|fond[1-5]|shell[1-3]|blanc|noir|#[0-9a-fA-F]{6}")
@@ -83,7 +84,7 @@ def nettoyer(widgets):
         if w["type"].startswith("verre-"):
             m = w.get("matiere")
             propres[-1]["matiere"] = m if isinstance(m, str) and MATIERE.fullmatch(m) else "clair"
-        if w["type"] == "verre-compte":
+        if w["type"] in ("verre-compte", "verre-jourj"):
             c = w.get("contenu")
             propres[-1]["contenu"] = c if isinstance(c, str) and COMPTE.fullmatch(c) else "01-01"
         if w["type"] == "verre-texte" and isinstance(w.get("contenu"), str):

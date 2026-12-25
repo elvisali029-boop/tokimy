@@ -73,7 +73,10 @@ Singleton {
         { type: "verre-musique", nom: tr("En lecture", "Now playing"), fichier: "VerreMusique.qml", icone: "music_note", horloge: false, verre: true },
         { type: "verre-calendrier", nom: tr("Calendrier", "Calendar"), fichier: "VerreCalendrier.qml", icone: "calendar_month", horloge: false, verre: true },
         { type: "verre-compte", nom: tr("Compte à rebours", "Countdown"), fichier: "VerreCompte.qml", icone: "hourglass_top", horloge: false, verre: true, exemple: tr("01-01 Nouvel an", "01-01 New Year") },
-        { type: "verre-texte", nom: tr("Étiquette", "Label"), fichier: "VerreTexte.qml", icone: "label", horloge: false, verre: true, exemple: "Tokimy" }
+        { type: "verre-texte", nom: tr("Étiquette", "Label"), fichier: "VerreTexte.qml", icone: "label", horloge: false, verre: true, exemple: "Tokimy" },
+        { type: "verre-meteo-mini", nom: tr("Météo compacte", "Compact weather"), fichier: "VerreMeteoMini.qml", icone: "rainy", horloge: false, verre: true },
+        { type: "verre-musique-mini", nom: tr("Musique compacte", "Compact music"), fichier: "VerreMusiqueMini.qml", icone: "queue_music", horloge: false, verre: true },
+        { type: "verre-jourj", nom: tr("Jour J", "Countdown pill"), fichier: "VerreJourJ.qml", icone: "celebration", horloge: false, verre: true, exemple: tr("01-01 Nouvel an", "01-01 New Year") }
     ]
     // Widgets de l'utilisateur : des fichiers QML dans ce dossier
     readonly property string dossierPerso: config.replace(/[^\/]*$/, "") + "widgets"
@@ -97,9 +100,9 @@ Singleton {
     function contenuValide(w: var): string {
         const c = typeof w.contenu === "string" ? w.contenu.slice(0, 4000) : "";
         // rien n'est envoyé ni montré sans l'accord de l'utilisateur : les thèmes n'emportent pas ces choix
-        if (w.type === "musique" || w.type === "hud-musique" || w.type === "verre-musique")
+        if (typesMusique.includes(w.type))
             return c === "paroles" ? c : "";
-        if (w.type === "verre-compte") // « MM-JJ Nom » chaque année, « AAAA-MM-JJ Nom » une fois
+        if (typesCompte.includes(w.type)) // « MM-JJ Nom » chaque année, « AAAA-MM-JJ Nom » une fois
             return /^(\d{4}-)?(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])( [^\n]{1,60})?$/.test(c) ? c : "01-01";
         if (w.type === "verre-texte")
             return c.slice(0, 200);
@@ -110,6 +113,9 @@ Singleton {
         return w.type === "perso" && !/^[A-Za-z0-9][A-Za-z0-9_-]*\.qml$/.test(c) ? "" : c;
     }
     function modele(type: string): var { return catalogue.find(c => c.type === type) ?? null; }
+    // Les widgets qui montrent la musique (et peuvent montrer les paroles), et les comptes à rebours
+    readonly property var typesMusique: ["musique", "hud-musique", "verre-musique", "verre-musique-mini"]
+    readonly property var typesCompte: ["verre-compte", "verre-jourj"]
 
     // ---------- Réglages ----------
     property var widgets: []
@@ -854,9 +860,12 @@ Singleton {
         id: horloge
         precision: r.veutSecondes ? SystemClock.Seconds : SystemClock.Minutes
     }
-    readonly property string heures: heure24 ? Qt.formatDateTime(date, "HH") : String(date.getHours() % 12 || 12)
-    readonly property string minutes: Qt.formatDateTime(date, "mm")
+    // au tout premier calcul, l'horloge système n'a pas encore donné la date
+    readonly property string heures: !date ? "" : heure24 ? Qt.formatDateTime(date, "HH") : String(date.getHours() % 12 || 12)
+    readonly property string minutes: date ? Qt.formatDateTime(date, "mm") : ""
     readonly property string jour: {
+        if (!date)
+            return "";
         const s = locale.toString(date, francais ? "dddd d MMMM" : "dddd, MMMM d");
         return s.charAt(0).toUpperCase() + s.slice(1);
     }
@@ -865,7 +874,7 @@ Singleton {
     property var meteo: null
     property var lieux: []
     property string etatRecherche: "" // "", "cours", "vide", "erreur"
-    readonly property bool veutMeteo: ville !== null && (present("meteo") || present("verre-meteo"))
+    readonly property bool veutMeteo: ville !== null && ["meteo", "verre-meteo", "verre-meteo-mini"].some(t => present(t))
 
     Script { id: meteoProc }
     Script { id: villeProc }
@@ -1125,7 +1134,7 @@ Singleton {
     readonly property real progression: lecteur && lecteur.length > 0 ? Math.min(1, lecteur.position / lecteur.length) : 0
     Timer {
         interval: r.paroles.length ? 200 : 1000
-        running: (r.lecteur?.isPlaying ?? false) && (r.present("musique") || r.present("hud-musique") || r.present("verre-musique"))
+        running: (r.lecteur?.isPlaying ?? false) && r.typesMusique.some(t => r.present(t))
         repeat: true
         onTriggered: r.lecteur.positionChanged()
     }
@@ -1133,7 +1142,7 @@ Singleton {
     // Paroles : [[ms, texte], ...], voir scripts/paroles.py
     property var paroles: []
     property string etatParoles: "" // "", "cours", "vide", "erreur"
-    readonly property bool veutParoles: charge && widgets.some(w => w.contenu === "paroles" && (w.type === "musique" || w.type === "verre-musique" || w.type === "hud-musique" && !parolesCachees))
+    readonly property bool veutParoles: charge && widgets.some(w => w.contenu === "paroles" && typesMusique.includes(w.type) && !(w.type === "hud-musique" && parolesCachees))
     property bool parolesCachees: false // bouton du widget « En lecture »
     readonly property string morceau: veutParoles && lecteur?.trackTitle ? [lecteur.trackArtist, lecteur.trackTitle, Math.round(lecteur.length)].join("\n") : ""
     readonly property int ligneParole: {
