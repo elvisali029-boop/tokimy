@@ -79,6 +79,10 @@ Ensuite, ouvrez **Tokimy** depuis le menu des applications. Clic droit : affiche
 | **GitHub** | Vos contributions des 26 dernières semaines dans la couleur du widget, avec total, série et record | La page publique de votre profil. Sans jeton |
 | **Sorties anime** | Les prochains épisodes avec le temps restant, à votre heure | [AniList](https://anilist.co) |
 
+![Le visualiseur Soie au pied du Cervin, sous l'horloge, puis les neuf autres styles en vignettes](captures/visualiseur.jpg)
+
+*Le visualiseur : **Soie** en grand, puis Montagnes, Aurore, Lucioles, Soleil, Reliefs, Fil, Traits, Perles et Écho.*
+
 Les **cartes en verre** (section *Cartes en verre* dans *Widgets*) reprennent les mêmes sources : la météo d'Open-Meteo avec les cinq prochaines heures, le lecteur MPRIS et les paroles de LRCLIB si vous les activez. Le **compte à rebours** se règle avec un nom et une date : sans année (« 25/12 »), il repart chaque année. Choisissez la matière de chaque carte dans l'éditeur ; sur un fond animé, le verre n'est pas flouté mais voilé plus fort.
 
 L'agenda gère les répétitions, les dates sautées ou déplacées et les fuseaux horaires, et garde le dernier état hors connexion. Pour l'horloge japonaise, il faut une police japonaise, par exemple Noto Sans CJK ; le thème **Otaku** de la galerie l'associe aux sorties anime.

@@ -202,7 +202,8 @@ vec4 fil(float x, float h) {
         float d = abs(h - y) * taille.y / sqrt(1.0 + pente * pente);
         vec3 c = degrade(abs(x) * 0.9 + 0.1 * fk);
         float force = (1.0 - 0.65 * fk) * cotes(x);
-        poser(s, c, 0.2 * exp(-d / (7.0 * ech())) * force);
+        // sur une pente raide, la lueur ne doit pas filer vers le haut et le bas
+        poser(s, c, 0.2 * exp(-max(d, abs(h - y) * taille.y * 0.4) / (7.0 * ech())) * force);
         poser(s, net(c), fin(d, 1.5 * ech()) * force);
     }
     return s;
