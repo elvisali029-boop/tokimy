@@ -305,6 +305,20 @@ Rectangle {
                         visible: Tokimy.typesMusique.includes(p.w?.type) && p.w.contenu === "paroles"
                         text: Tokimy.tr("Pour mettre les vôtres : un fichier « Artiste - Titre.lrc » dans ", "To use your own: an \"Artist - Title.lrc\" file in ") + `${Tokimy.donnees}/paroles`.replace(Tokimy.home, "~")
                     }
+                    Flow {
+                        visible: p.w?.type === "visualiseur"
+                        width: parent.width
+                        spacing: 8
+                        Repeater {
+                            model: Tokimy.stylesVisualiseur
+                            Btn { required property var modelData; texte: modelData.nom; actif: p.w?.contenu === modelData.id; onClic: p.regler({ contenu: modelData.id }) }
+                        }
+                    }
+                    Note {
+                        visible: p.w?.type === "visualiseur"
+                        text: Audio.manque ? Tokimy.tr("cava n'est pas installé sur cet ordinateur : installez-le, puis relancez la musique.", "cava is not installed on this computer: install it, then restart the music.")
+                            : Tokimy.tr("Il monte du bas quand un lecteur joue (avec cava). Il écoute la sortie du son, jamais le micro.", "It rises from the bottom while a player is playing (needs cava). It listens to the sound output, never the microphone.")
+                    }
                     // Compte à rebours : un nom et une date, écrite comme dans la langue choisie
                     Column {
                         id: compte

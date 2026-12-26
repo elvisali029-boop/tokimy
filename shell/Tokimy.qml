@@ -50,6 +50,7 @@ Singleton {
         { type: "meteo", nom: tr("Météo", "Weather"), fichier: "WidgetMeteo.qml", icone: "partly_cloudy_day", horloge: false },
         { type: "systeme", nom: tr("Système", "System"), fichier: "WidgetSysteme.qml", icone: "memory", horloge: false },
         { type: "musique", nom: tr("Musique", "Music"), fichier: "WidgetMusique.qml", icone: "music_note", horloge: false },
+        { type: "visualiseur", nom: tr("Visualiseur", "Visualizer"), fichier: "WidgetVisualiseur.qml", icone: "graphic_eq", horloge: false },
         { type: "agenda", nom: tr("Agenda", "Calendar"), fichier: "WidgetAgenda.qml", icone: "event", horloge: false },
         { type: "github", nom: "GitHub", fichier: "WidgetGithub.qml", icone: "commit", horloge: false },
         { type: "anime", nom: tr("Sorties anime", "Anime"), fichier: "WidgetAnime.qml", icone: "live_tv", horloge: false },
@@ -104,6 +105,8 @@ Singleton {
             return c === "paroles" ? c : "";
         if (typesCompte.includes(w.type)) // « MM-JJ Nom » chaque année, « AAAA-MM-JJ Nom » une fois
             return /^(\d{4}-)?(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])( [^\n]{1,60})?$/.test(c) ? c : "01-01";
+        if (w.type === "visualiseur")
+            return stylesVisualiseur.some(s => s.id === c) ? c : "soie";
         if (w.type === "verre-texte")
             return c.slice(0, 200);
         if (w.type === "hud-github")
@@ -116,6 +119,19 @@ Singleton {
     // Les widgets qui montrent la musique (et peuvent montrer les paroles), et les comptes à rebours
     readonly property var typesMusique: ["musique", "hud-musique", "verre-musique", "verre-musique-mini"]
     readonly property var typesCompte: ["verre-compte", "verre-jourj"]
+    // Dans l'ordre des numéros de shaders/visualiseur.frag ; mêmes noms dans scripts/theme.py
+    readonly property var stylesVisualiseur: [
+        { id: "montagnes", nom: tr("Montagnes", "Mountains") },
+        { id: "aurore", nom: tr("Aurore", "Aurora") },
+        { id: "soie", nom: tr("Soie", "Silk") },
+        { id: "lucioles", nom: tr("Lucioles", "Fireflies") },
+        { id: "soleil", nom: tr("Soleil", "Sunrise") },
+        { id: "reliefs", nom: tr("Reliefs", "Ridges") },
+        { id: "fil", nom: tr("Fil", "Thread") },
+        { id: "traits", nom: tr("Traits", "Lines") },
+        { id: "perles", nom: tr("Perles", "Beads") },
+        { id: "echo", nom: tr("Écho", "Echo") }
+    ]
 
     // ---------- Réglages ----------
     property var widgets: []
@@ -276,7 +292,8 @@ Singleton {
         const decalage = widgets.length % 5 * 0.03;
         // par défaut, la couleur principale du thème du shell (ou « auto » s'il n'y en a pas) ;
         // sur le verre clair, « auto » : le texte se lit toujours sur ce qu'il y a derrière
-        appliquer(widgets.concat(normaliser([{ id: id, type: type, contenu: contenu || m.exemple || "", x: 0.42 + decalage, y: 0.42 + decalage, couleur: m.verre ? "auto" : "shell1" }])), "");
+        const place = type === "visualiseur" ? { x: 0.5, y: 1, ancre: "bas" } : { x: 0.42 + decalage, y: 0.42 + decalage };
+        appliquer(widgets.concat(normaliser([Object.assign({ id: id, type: type, contenu: contenu || m.exemple || "", couleur: m.verre || type === "visualiseur" ? "auto" : "shell1" }, place)])), "");
         selection = id;
     }
     function supprimer(id: string): void {

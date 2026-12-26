@@ -142,7 +142,9 @@ ShellRoot {
                 Image {
                     z: 2
                     anchors.fill: parent
-                    source: Tokimy.decoupe ? `file://${Tokimy.decoupe}` : ""
+                    // seulement si un widget passe derrière le sujet : sinon il couvrirait les widgets d'un autre shell
+                    readonly property bool utile: win.edition || Tokimy.widgets.some(w => w.profondeur)
+                    source: Tokimy.decoupe && utile ? `file://${Tokimy.decoupe}` : ""
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     opacity: status === Image.Ready ? 1 : 0
