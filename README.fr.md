@@ -79,9 +79,9 @@ Ensuite, ouvrez **Tokimy** depuis le menu des applications. Clic droit : affiche
 | **GitHub** | Vos contributions des 26 dernières semaines dans la couleur du widget, avec total, série et record | La page publique de votre profil. Sans jeton |
 | **Sorties anime** | Les prochains épisodes avec le temps restant, à votre heure | [AniList](https://anilist.co) |
 
-![Le visualiseur Soie au pied du Cervin, sous l'horloge, puis les neuf autres styles en vignettes](captures/visualiseur.jpg)
+![Le visualiseur Traits en bas de l'écran, puis les neuf autres styles en vignettes](captures/visualiseur.jpg)
 
-*Le visualiseur : **Soie** en grand, puis Montagnes, Aurore, Lucioles, Soleil, Reliefs, Fil, Traits, Perles et Écho.*
+*Le visualiseur : **Traits** en grand, puis Montagnes, Aurore, Lucioles, Soleil, Reliefs, Fil, Soie, Perles et Écho.*
 
 Les **cartes en verre** (section *Cartes en verre* dans *Widgets*) reprennent les mêmes sources : la météo d'Open-Meteo avec les cinq prochaines heures, le lecteur MPRIS et les paroles de LRCLIB si vous les activez. Le **compte à rebours** se règle avec un nom et une date : sans année (« 25/12 »), il repart chaque année. Choisissez la matière de chaque carte dans l'éditeur ; sur un fond animé, le verre n'est pas flouté mais voilé plus fort.
 
@@ -231,7 +231,7 @@ Gardons Tokimy respectueux des machines : rien ne change sur le bureau sans « A
 
 Créé par [Iro007](https://elvisali029-boop.github.io/), avec [tous les contributeurs](https://github.com/elvisali029-boop/tokimy/graphs/contributors).
 
-Construit avec [Quickshell](https://quickshell.org) et [Hyprland](https://hyprland.org). Modèle de détourage : IS-Net, via [rembg](https://github.com/danielgatis/rembg). Météo : [Open-Meteo](https://open-meteo.com) et [MET Norway](https://api.met.no). Anime : [AniList](https://anilist.co). Photo des captures : [Cervin au coucher du soleil](https://commons.wikimedia.org/wiki/File:Matterhorn_sunset_2016_%28Unsplash%29.jpg), CC0. Captures du style HUD de Caelestia : fonds d'écran d'Atheon (une ville la nuit, animée, et un astronaute [venu de wallhaven](https://wallhaven.cc/w/g8dm6e)) ; les droits sont à leurs artistes. Les tâches, l'agenda, le morceau et les paroles visibles sont inventés pour la démo.
+Construit avec [Quickshell](https://quickshell.org) et [Hyprland](https://hyprland.org). Modèle de détourage : IS-Net, via [rembg](https://github.com/danielgatis/rembg). Météo : [Open-Meteo](https://open-meteo.com) et [MET Norway](https://api.met.no). Anime : [AniList](https://anilist.co). Photo des captures : [Cervin au coucher du soleil](https://commons.wikimedia.org/wiki/File:Matterhorn_sunset_2016_%28Unsplash%29.jpg), CC0. Captures du style HUD de Caelestia : fonds d'écran d'Atheon (une ville la nuit, animée, et un astronaute [venu de wallhaven](https://wallhaven.cc/w/g8dm6e)) ; les droits sont à leurs artistes. Image du visualiseur : fond *Honkai: Star Rail*, droits à ses créateurs. Les tâches, l'agenda, le morceau et les paroles visibles sont inventés pour la démo.
 
 ## Licence
 

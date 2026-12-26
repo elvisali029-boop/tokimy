@@ -81,9 +81,9 @@ From now on, open **Tokimy** from your app launcher. Right-click it to show or h
 | **GitHub** | Your last 26 weeks of contributions in the widget's color, with total, streak and best streak | Your public profile page. No token |
 | **Upcoming anime** | Next episodes with time left, in your time zone | [AniList](https://anilist.co) |
 
-![The Silk visualizer at the foot of the Matterhorn, below the clock, then the nine other styles as thumbnails](captures/visualiseur.jpg)
+![The Lines visualizer at the bottom of the screen, then the nine other styles as thumbnails](captures/visualiseur.jpg)
 
-*The visualizer: **Silk** at full size, then Mountains, Aurora, Fireflies, Sunrise, Ridges, Thread, Lines, Beads and Echo.*
+*The visualizer: **Lines** at full size, then Mountains, Aurora, Fireflies, Sunrise, Ridges, Thread, Silk, Beads and Echo.*
 
 The **glass cards** (*Glass cards* section in *Widgets*) use the same sources: Open-Meteo weather with the next five hours, the MPRIS player, and LRCLIB lyrics if you turn them on. The **countdown** takes a name and a date: without a year ("12/25"), it starts again every year. Pick each card's material in the editor; on an animated wallpaper, the glass isn't blurred but gets a stronger veil.
 
@@ -228,7 +228,7 @@ Please keep Tokimy respectful of people's machines: nothing changes the desktop 
 
 Created by [Iro007](https://elvisali029-boop.github.io/), with [all contributors](https://github.com/elvisali029-boop/tokimy/graphs/contributors).
 
-Built on [Quickshell](https://quickshell.org) and [Hyprland](https://hyprland.org). Cutout model: IS-Net, via [rembg](https://github.com/danielgatis/rembg). Weather: [Open-Meteo](https://open-meteo.com) and [MET Norway](https://api.met.no). Anime: [AniList](https://anilist.co). Screenshot photo: [Matterhorn at sunset](https://commons.wikimedia.org/wiki/File:Matterhorn_sunset_2016_%28Unsplash%29.jpg), CC0. Caelestia HUD screenshots: Atheon's wallpapers (an animated night city, and an astronaut [from wallhaven](https://wallhaven.cc/w/g8dm6e)); rights belong to their artists. The to-do, calendar, song and lyrics in them are made up for the demo.
+Built on [Quickshell](https://quickshell.org) and [Hyprland](https://hyprland.org). Cutout model: IS-Net, via [rembg](https://github.com/danielgatis/rembg). Weather: [Open-Meteo](https://open-meteo.com) and [MET Norway](https://api.met.no). Anime: [AniList](https://anilist.co). Screenshot photo: [Matterhorn at sunset](https://commons.wikimedia.org/wiki/File:Matterhorn_sunset_2016_%28Unsplash%29.jpg), CC0. Caelestia HUD screenshots: Atheon's wallpapers (an animated night city, and an astronaut [from wallhaven](https://wallhaven.cc/w/g8dm6e)); rights belong to their artists. Visualizer image: *Honkai: Star Rail* wallpaper, rights belong to its creators. The to-do, calendar, song and lyrics in them are made up for the demo.
 
 ## License
 
