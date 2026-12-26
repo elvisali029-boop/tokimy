@@ -18,7 +18,7 @@ import theme
 
 DOSSIER = Path(__file__).resolve().parent.parent / "galerie"
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "tokimy" / "galerie.json"
-ADRESSE = os.environ.get("TOKIMY_GALERIE") or "https://raw.githubusercontent.com/elvisali029-boop/tokimy/main/galerie/index.json"
+ADRESSE = os.environ.get("TOKIMY_GALERIE") or "https://raw.githubusercontent.com/iro007dev/tokimy/main/galerie/index.json"
 MAX_OCTETS, MAX_THEMES = 2 * 1024 * 1024, 300
 
 
