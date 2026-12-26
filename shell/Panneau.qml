@@ -48,11 +48,14 @@ Rectangle {
         spacing: 5
         Repeater {
             model: [["widgets", "Widgets"], ["brouillons", Tokimy.tr("Brouillons", "Drafts")], ["themes", Tokimy.tr("Thèmes", "Themes")], ["existants", Tokimy.tr("Déjà là", "Existing")], ["fonds", Tokimy.tr("Fonds", "Wallpapers")], ["reglages", Installation.disponibles > 0 ? "•" : "", "settings"]]
-            Btn { required property var modelData; implicitWidth: contenu + 20; texte: modelData[1]; icone: modelData[2] ?? ""; actif: p.onglet === modelData[0]; onClic: p.onglet = modelData[0] }
+            Btn { required property var modelData; implicitWidth: contenu + 14; texte: modelData[1]; icone: modelData[2] ?? ""; actif: p.onglet === modelData[0]; onClic: p.onglet = modelData[0] }
         }
     }
 
     onOngletChanged: vue.aller(0, false)
+    // un widget choisi ou ajouté : ses réglages sont en haut
+    readonly property string choisi: w?.id ?? ""
+    onChoisiChanged: if (choisi && onglet === "widgets") vue.aller(0, false)
     Shortcut { sequence: "PgDown"; enabled: p.visible && !Tokimy.question; onActivated: vue.avancer(vue.height * 0.85, true) }
     Shortcut { sequence: "PgUp"; enabled: p.visible && !Tokimy.question; onActivated: vue.avancer(-vue.height * 0.85, true) }
     Defil {
@@ -104,139 +107,7 @@ Rectangle {
                 width: parent.width
                 spacing: 14
 
-                // Les horloges, les autres widgets, les cartes en verre, puis ceux au style du HUD de Caelestia
-                Repeater {
-                    model: [[Tokimy.tr("Horloges", "Clocks"), Tokimy.ajoutablesHorloges], [Tokimy.tr("Widgets", "Widgets"), Tokimy.ajoutables],
-                        [Tokimy.tr("Cartes en verre (style macOS)", "Glass cards (macOS style)"), Tokimy.ajoutablesVerre],
-                        [Tokimy.tr("Style HUD de Caelestia", "Caelestia HUD style"), Tokimy.ajoutablesHud]]
-                    Column {
-                        id: groupe
-                        required property var modelData
-                        spacing: 14
-                        Titre { text: groupe.modelData[0] }
-                        Grid {
-                            columns: 4
-                            spacing: 8
-                            Repeater {
-                                model: groupe.modelData[1]
-                                Rectangle {
-                                    id: tuile
-                                    required property var modelData
-                                    width: (vue.width - 24) / 4
-                                    height: 74
-                                    radius: 12
-                                    color: zone.containsMouse ? "#3d3f47" : "#2c2e35"
-                                    Column {
-                                        anchors.centerIn: parent
-                                        spacing: 4
-                                        Icone { anchors.horizontalCenter: parent.horizontalCenter; text: tuile.modelData.icone; color: "#f2f2f5"; font.pixelSize: 26 }
-                                        Txt { width: tuile.width - 6; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; text: tuile.modelData.nom; color: "#c9cad1"; font { family: "Rubik"; pixelSize: 12 } }
-                                    }
-                                    MouseArea { id: zone; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Tokimy.ajouter(tuile.modelData.type, tuile.modelData.contenu ?? "") }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // GIF animés de 7TV : un clic l'enregistre, puis l'ajoute (ou remplace l'image choisie)
-                Titre { text: p.w?.type === "image" ? Tokimy.tr("Remplacer par un GIF de 7TV", "Replace with a 7TV GIF") : Tokimy.tr("GIF animés · 7TV", "Animated GIFs · 7TV") }
-                Row {
-                    spacing: 8
-                    Champ { id: septtv; width: vue.width - chercher7tv.width - 8; indice: Tokimy.tr("catJAM, pepe… vide pour les tendances", "catJAM, pepe… empty for trending"); onValide: Tokimy.chercherSeptTV(texte) }
-                    Btn { id: chercher7tv; icone: "search"; texte: septtv.texte.trim() ? Tokimy.tr("Chercher", "Search") : Tokimy.tr("Tendances", "Trending"); enabled: Tokimy.rechercheSeptTV !== "cours"; onClic: septtv.valide() }
-                }
-                Note {
-                    visible: Tokimy.rechercheSeptTV !== "" || Tokimy.septtvEnCours !== ""
-                    text: Tokimy.septtvEnCours ? Tokimy.tr("Téléchargement…", "Downloading…")
-                        : Tokimy.rechercheSeptTV === "cours" ? Tokimy.tr("Recherche…", "Searching…")
-                        : Tokimy.rechercheSeptTV === "vide" ? Tokimy.tr("Aucun GIF animé trouvé.", "No animated GIF found.")
-                        : Tokimy.tr("Pas de réponse de 7TV. Vérifiez la connexion.", "No answer from 7TV. Check your connection.")
-                }
-                Grid {
-                    visible: Tokimy.septtv.length > 0
-                    columns: 4
-                    spacing: 8
-                    Repeater {
-                        model: Tokimy.septtv
-                        Rectangle {
-                            id: emote
-                            required property var modelData
-                            width: (vue.width - 24) / 4
-                            height: 86
-                            radius: 12
-                            color: survol.containsMouse ? "#3d3f47" : "#2c2e35"
-                            opacity: Tokimy.septtvEnCours && Tokimy.septtvEnCours !== modelData.id ? 0.5 : 1
-                            // figée sur une image du milieu (la première est souvent vide), animée seulement au survol
-                            AnimatedImage {
-                                id: apercu7tv
-                                anchors { top: parent.top; topMargin: 8; horizontalCenter: parent.horizontalCenter }
-                                width: parent.width - 16
-                                height: 52
-                                fillMode: Image.PreserveAspectFit
-                                asynchronous: true
-                                source: emote.modelData.anime
-                                playing: survol.containsMouse
-                                function figer(): void { if (!playing && status === AnimatedImage.Ready) currentFrame = Math.floor(frameCount / 2); }
-                                onStatusChanged: figer()
-                                onPlayingChanged: figer()
-                            }
-                            Txt { anchors { bottom: parent.bottom; bottomMargin: 6; horizontalCenter: parent.horizontalCenter } width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: emote.modelData.nom; color: "#c9cad1"; font { family: "Rubik"; pixelSize: 11 } }
-                            MouseArea {
-                                id: survol
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                enabled: Tokimy.septtvEnCours === ""
-                                onClicked: {
-                                    const image = p.w?.type === "image" ? p.w : null;
-                                    Tokimy.telechargerSeptTV(emote.modelData.id, chemin => image ? Tokimy.regler(image.id, { contenu: chemin }) : Tokimy.ajouter("image", chemin));
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Note {
-                    visible: p.w === null
-                    text: Tokimy.tr("Cliquez sur un widget de l'écran pour le régler. Glissez-le pour le déplacer, utilisez la molette pour changer sa taille.",
-                        "Click a widget on the screen to adjust it. Drag to move it, scroll to resize it.")
-                }
-                Titre { visible: p.w === null && Tokimy.widgets.length > 0; text: Tokimy.tr("Accorder au fond d'écran", "Match the wallpaper") }
-                Row {
-                    visible: p.w === null && Tokimy.widgets.length > 0
-                    spacing: 8
-                    Repeater {
-                        model: Tokimy.palette
-                        Rectangle { required property var modelData; width: 26; height: 26; radius: 13; color: modelData; border { width: 1; color: "#3d3f47" } }
-                    }
-                }
-                Flow {
-                    visible: p.w === null && Tokimy.widgets.length > 0
-                    width: parent.width
-                    spacing: 8
-                    Repeater {
-                        model: (Tokimy.shellNom ? [["shell", Tokimy.tr(`Thème ${Tokimy.shellNom}`, `${Tokimy.shellNom} theme`)]] : [])
-                            .concat([["discret", Tokimy.tr("Discret", "Subtle")], ["vif", Tokimy.tr("Une couleur", "One color")], ["multi", Tokimy.tr("Multicolore", "Multicolor")]])
-                        Btn { required property var modelData; texte: modelData[1]; actif: Tokimy.accorde(modelData[0]); onClic: Tokimy.accorder(modelData[0]) }
-                    }
-                }
-                Note {
-                    visible: p.w === null && Tokimy.widgets.length > 0
-                    text: Tokimy.tr("Change la couleur de tous les widgets. Elles suivront quand vous changerez de fond.", "Changes the color of every widget. They will follow when you change wallpaper.")
-                }
-
-                Note {
-                    visible: p.w === null
-                    text: Tokimy.tr("Pour ajouter vos propres widgets, mettez des fichiers .qml dans ", "To add your own widgets, put .qml files in ") + Tokimy.dossierPerso.replace(Tokimy.home, "~")
-                }
-                Note {
-                    visible: p.w === null && Tokimy.persosRefuses.length > 0
-                    color: "#ffb4a8"
-                    text: Tokimy.tr("À renommer sans espace ni accent : ", "Rename without spaces or accents: ") + Tokimy.persosRefuses.join(", ")
-                }
-                Btn { visible: p.w === null; icone: "refresh"; texte: Tokimy.tr("Actualiser mes widgets", "Refresh my widgets"); onClic: Tokimy.listerPersos() }
-
+                // Le widget choisi : ses réglages en premier, le catalogue dessous
                 Column {
                     visible: p.w !== null
                     width: parent.width
@@ -555,6 +426,139 @@ Rectangle {
                         }
                     }
                 }
+
+                // Les horloges, les autres widgets, les cartes en verre, puis ceux au style du HUD de Caelestia
+                Repeater {
+                    model: [[Tokimy.tr("Horloges", "Clocks"), Tokimy.ajoutablesHorloges], [Tokimy.tr("Widgets", "Widgets"), Tokimy.ajoutables],
+                        [Tokimy.tr("Cartes en verre (style macOS)", "Glass cards (macOS style)"), Tokimy.ajoutablesVerre],
+                        [Tokimy.tr("Style HUD de Caelestia", "Caelestia HUD style"), Tokimy.ajoutablesHud]]
+                    Column {
+                        id: groupe
+                        required property var modelData
+                        spacing: 14
+                        Titre { text: groupe.modelData[0] }
+                        Grid {
+                            columns: 4
+                            spacing: 8
+                            Repeater {
+                                model: groupe.modelData[1]
+                                Rectangle {
+                                    id: tuile
+                                    required property var modelData
+                                    width: (vue.width - 24) / 4
+                                    height: 74
+                                    radius: 12
+                                    color: zone.containsMouse ? "#3d3f47" : "#2c2e35"
+                                    Column {
+                                        anchors.centerIn: parent
+                                        spacing: 4
+                                        Icone { anchors.horizontalCenter: parent.horizontalCenter; text: tuile.modelData.icone; color: "#f2f2f5"; font.pixelSize: 26 }
+                                        Txt { width: tuile.width - 6; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; text: tuile.modelData.nom; color: "#c9cad1"; font { family: "Rubik"; pixelSize: 12 } }
+                                    }
+                                    MouseArea { id: zone; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Tokimy.ajouter(tuile.modelData.type, tuile.modelData.contenu ?? "") }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // GIF animés de 7TV : un clic l'enregistre, puis l'ajoute (ou remplace l'image choisie)
+                Titre { text: p.w?.type === "image" ? Tokimy.tr("Remplacer par un GIF de 7TV", "Replace with a 7TV GIF") : Tokimy.tr("GIF animés · 7TV", "Animated GIFs · 7TV") }
+                Row {
+                    spacing: 8
+                    Champ { id: septtv; width: vue.width - chercher7tv.width - 8; indice: Tokimy.tr("catJAM, pepe… vide pour les tendances", "catJAM, pepe… empty for trending"); onValide: Tokimy.chercherSeptTV(texte) }
+                    Btn { id: chercher7tv; icone: "search"; texte: septtv.texte.trim() ? Tokimy.tr("Chercher", "Search") : Tokimy.tr("Tendances", "Trending"); enabled: Tokimy.rechercheSeptTV !== "cours"; onClic: septtv.valide() }
+                }
+                Note {
+                    visible: Tokimy.rechercheSeptTV !== "" || Tokimy.septtvEnCours !== ""
+                    text: Tokimy.septtvEnCours ? Tokimy.tr("Téléchargement…", "Downloading…")
+                        : Tokimy.rechercheSeptTV === "cours" ? Tokimy.tr("Recherche…", "Searching…")
+                        : Tokimy.rechercheSeptTV === "vide" ? Tokimy.tr("Aucun GIF animé trouvé.", "No animated GIF found.")
+                        : Tokimy.tr("Pas de réponse de 7TV. Vérifiez la connexion.", "No answer from 7TV. Check your connection.")
+                }
+                Grid {
+                    visible: Tokimy.septtv.length > 0
+                    columns: 4
+                    spacing: 8
+                    Repeater {
+                        model: Tokimy.septtv
+                        Rectangle {
+                            id: emote
+                            required property var modelData
+                            width: (vue.width - 24) / 4
+                            height: 86
+                            radius: 12
+                            color: survol.containsMouse ? "#3d3f47" : "#2c2e35"
+                            opacity: Tokimy.septtvEnCours && Tokimy.septtvEnCours !== modelData.id ? 0.5 : 1
+                            // figée sur une image du milieu (la première est souvent vide), animée seulement au survol
+                            AnimatedImage {
+                                id: apercu7tv
+                                anchors { top: parent.top; topMargin: 8; horizontalCenter: parent.horizontalCenter }
+                                width: parent.width - 16
+                                height: 52
+                                fillMode: Image.PreserveAspectFit
+                                asynchronous: true
+                                source: emote.modelData.anime
+                                playing: survol.containsMouse
+                                function figer(): void { if (!playing && status === AnimatedImage.Ready) currentFrame = Math.floor(frameCount / 2); }
+                                onStatusChanged: figer()
+                                onPlayingChanged: figer()
+                            }
+                            Txt { anchors { bottom: parent.bottom; bottomMargin: 6; horizontalCenter: parent.horizontalCenter } width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: emote.modelData.nom; color: "#c9cad1"; font { family: "Rubik"; pixelSize: 11 } }
+                            MouseArea {
+                                id: survol
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                enabled: Tokimy.septtvEnCours === ""
+                                onClicked: {
+                                    const image = p.w?.type === "image" ? p.w : null;
+                                    Tokimy.telechargerSeptTV(emote.modelData.id, chemin => image ? Tokimy.regler(image.id, { contenu: chemin }) : Tokimy.ajouter("image", chemin));
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Note {
+                    visible: p.w === null
+                    text: Tokimy.tr("Cliquez sur un widget de l'écran pour le régler. Glissez-le pour le déplacer, utilisez la molette pour changer sa taille.",
+                        "Click a widget on the screen to adjust it. Drag to move it, scroll to resize it.")
+                }
+                Titre { visible: p.w === null && Tokimy.widgets.length > 0; text: Tokimy.tr("Accorder au fond d'écran", "Match the wallpaper") }
+                Row {
+                    visible: p.w === null && Tokimy.widgets.length > 0
+                    spacing: 8
+                    Repeater {
+                        model: Tokimy.palette
+                        Rectangle { required property var modelData; width: 26; height: 26; radius: 13; color: modelData; border { width: 1; color: "#3d3f47" } }
+                    }
+                }
+                Flow {
+                    visible: p.w === null && Tokimy.widgets.length > 0
+                    width: parent.width
+                    spacing: 8
+                    Repeater {
+                        model: (Tokimy.shellNom ? [["shell", Tokimy.tr(`Thème ${Tokimy.shellNom}`, `${Tokimy.shellNom} theme`)]] : [])
+                            .concat([["discret", Tokimy.tr("Discret", "Subtle")], ["vif", Tokimy.tr("Une couleur", "One color")], ["multi", Tokimy.tr("Multicolore", "Multicolor")]])
+                        Btn { required property var modelData; texte: modelData[1]; actif: Tokimy.accorde(modelData[0]); onClic: Tokimy.accorder(modelData[0]) }
+                    }
+                }
+                Note {
+                    visible: p.w === null && Tokimy.widgets.length > 0
+                    text: Tokimy.tr("Change la couleur de tous les widgets. Elles suivront quand vous changerez de fond.", "Changes the color of every widget. They will follow when you change wallpaper.")
+                }
+
+                Note {
+                    visible: p.w === null
+                    text: Tokimy.tr("Pour ajouter vos propres widgets, mettez des fichiers .qml dans ", "To add your own widgets, put .qml files in ") + Tokimy.dossierPerso.replace(Tokimy.home, "~")
+                }
+                Note {
+                    visible: p.w === null && Tokimy.persosRefuses.length > 0
+                    color: "#ffb4a8"
+                    text: Tokimy.tr("À renommer sans espace ni accent : ", "Rename without spaces or accents: ") + Tokimy.persosRefuses.join(", ")
+                }
+                Btn { visible: p.w === null; icone: "refresh"; texte: Tokimy.tr("Actualiser mes widgets", "Refresh my widgets"); onClic: Tokimy.listerPersos() }
             }
 
             // ---------- Brouillons ----------
