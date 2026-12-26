@@ -5,6 +5,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Hyprland
 
 ShellRoot {
     // Démarre la vérification des mises à jour (voir Installation.qml)
@@ -20,6 +21,13 @@ ShellRoot {
             readonly property bool edition: Tokimy.edition && Tokimy.ecranEdition === modelData.name
             readonly property bool apercu: edition && Tokimy.apercu
             readonly property bool reglage: edition && !apercu
+            // Bureau sans fenêtre : l'éditeur reste transparent, on voit le vrai fond et les widgets des autres programmes.
+            // Sinon il dessine son propre fond, pour cacher les fenêtres.
+            readonly property var fenetres: Hyprland.monitorFor(modelData)?.activeWorkspace?.toplevels?.values ?? null
+            readonly property bool degage: fenetres !== null && fenetres.length === 0
+            readonly property bool fondDessine: edition && !degage
+            onEditionChanged: if (edition) Hyprland.refreshToplevels()
+            Binding { target: Tokimy; property: "autresCaches"; value: win.fondDessine; when: win.edition }
             readonly property real echelle: height / 1080
             property var hotes: ({})
             readonly property var choisi: reglage ? hotes[Tokimy.selection] ?? null : null
@@ -87,11 +95,11 @@ ShellRoot {
                     e.accepted = true;
                 }
 
-                Rectangle { anchors.fill: parent; visible: win.edition; color: "#1b1c20" }
+                Rectangle { anchors.fill: parent; visible: win.fondDessine; color: "#1b1c20" }
                 Image {
                     anchors.fill: parent
-                    visible: win.edition && !Tokimy.fondAnime && !Tokimy.fondVideo
-                    source: win.edition && Tokimy.fond && !Tokimy.fondAnime && !Tokimy.fondVideo ? `file://${Tokimy.fond}` : ""
+                    visible: win.fondDessine && !Tokimy.fondAnime && !Tokimy.fondVideo
+                    source: win.fondDessine && Tokimy.fond && !Tokimy.fondAnime && !Tokimy.fondVideo ? `file://${Tokimy.fond}` : ""
                     sourceSize.width: 2560
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
@@ -99,8 +107,8 @@ ShellRoot {
                 // Un fond animé bouge aussi dans l'éditeur
                 AnimatedImage {
                     anchors.fill: parent
-                    visible: win.edition && Tokimy.fondAnime && !Tokimy.fondVideo
-                    source: win.edition && Tokimy.fond && Tokimy.fondAnime && !Tokimy.fondVideo ? `file://${Tokimy.fond}` : ""
+                    visible: win.fondDessine && Tokimy.fondAnime && !Tokimy.fondVideo
+                    source: win.fondDessine && Tokimy.fond && Tokimy.fondAnime && !Tokimy.fondVideo ? `file://${Tokimy.fond}` : ""
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     playing: visible
@@ -108,15 +116,15 @@ ShellRoot {
                 // Une vidéo : son image fixe, puis la vidéo elle-même par-dessus si Qt Multimedia est là
                 Image {
                     anchors.fill: parent
-                    visible: win.edition && Tokimy.fondVideo
-                    source: win.edition && Tokimy.fondVideo && Tokimy.fondFixe ? `file://${Tokimy.fondFixe}` : ""
+                    visible: win.fondDessine && Tokimy.fondVideo
+                    source: win.fondDessine && Tokimy.fondVideo && Tokimy.fondFixe ? `file://${Tokimy.fondFixe}` : ""
                     sourceSize.width: 2560
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                 }
                 Loader {
                     anchors.fill: parent
-                    active: win.edition && Tokimy.fondVideo
+                    active: win.fondDessine && Tokimy.fondVideo
                     source: "FondVideo.qml"
                 }
                 MouseArea {
@@ -143,7 +151,7 @@ ShellRoot {
                     z: 2
                     anchors.fill: parent
                     // seulement si un widget passe derrière le sujet : sinon il couvrirait les widgets d'un autre shell
-                    readonly property bool utile: win.edition || Tokimy.widgets.some(w => w.profondeur)
+                    readonly property bool utile: win.fondDessine || Tokimy.widgets.some(w => w.profondeur)
                     source: Tokimy.decoupe && utile ? `file://${Tokimy.decoupe}` : ""
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true

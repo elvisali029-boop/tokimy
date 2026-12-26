@@ -107,6 +107,10 @@ Rectangle {
                 width: parent.width
                 spacing: 14
 
+                Note {
+                    visible: Tokimy.autresCaches
+                    text: Tokimy.tr("Une fenêtre est ouverte ici : vos autres widgets sont cachés pendant les réglages, et reviennent en quittant. Pour les voir en même temps, ouvrez l'éditeur sur un bureau vide.", "A window is open here: your other widgets are hidden while you edit and come back when you leave. To see them at the same time, open the editor on an empty workspace.")
+                }
                 // Le widget choisi : ses réglages en premier, le catalogue dessous
                 Column {
                     visible: p.w !== null

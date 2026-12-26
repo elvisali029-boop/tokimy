@@ -284,7 +284,15 @@ Singleton {
     function regler(id: string, valeurs: var): void {
         appliquer(widgets.map(w => w.id === id ? Object.assign({}, w, valeurs) : w), id + Object.keys(valeurs).join());
     }
+    property bool autresCaches: false // l'éditeur a dû dessiner son fond : les widgets des autres programmes sont dessous
     function ajouter(type: string, contenu: string): void {
+        // un seul visualiseur : le deuxième se poserait exactement sur le premier
+        const deja = type === "visualiseur" ? widgets.find(w => w.type === type) : null;
+        if (deja) {
+            selection = deja.id;
+            if (contenu) regler(deja.id, { contenu: contenu });
+            return;
+        }
         const m = modele(type);
         if (!m)
             return;
