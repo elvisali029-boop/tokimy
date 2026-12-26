@@ -27,7 +27,7 @@ Tokimy pose une petite couche de widgets sur votre bureau. Choisissez une horlog
 ## Fonctions
 
 - **21 horloges** : classique, empilée, aiguilles, anneau, en toutes lettres, japonaise (kanji à la verticale), volets qui basculent, néon qui grésille, écran LCD à sept segments, panneau LED, binaire, terminal, cadran Bauhaus, contour, éditorial à empattements, journée qui se remplit, chiffres romains, orbites, côte à côte, et deux comme l'écran verrouillé d'iOS 26 : *Verre liquide* (des chiffres en verre épais qui courbent et floutent le fond d'écran à leurs bords, avec des reflets de lumière) et *Géante* (chiffres étirés, faits pour l'effet de profondeur)
-- **6 widgets** : météo, système, musique, agenda, contributions GitHub, sorties anime
+- **7 widgets** : météo, système, musique, visualiseur audio, agenda, contributions GitHub, sorties anime
 - **Cartes en verre** dans l'esprit des widgets de macOS : météo heure par heure, lecture en cours avec paroles, calendrier du mois, compte à rebours et étiquette. Le fond d'écran est vraiment flouté derrière chaque carte, en quatre matières : *clair*, *givré*, *sombre* ou *teinté* aux couleurs du fond. Elles existent aussi en version compacte : météo, musique et pastille *Jour J*. Quatre thèmes de la galerie les utilisent : **Liquide** (avec l'horloge en verre liquide), **Verre**, **Givre** et **Verre sombre**
 - **Vos propres widgets** : texte, image ou GIF animé, résultat d'une commande, configuration conky, ou n'importe quel fichier QML
 - **Effet de profondeur** : un détourage par IA, sur votre ordinateur, place le sujet du fond d'écran devant les widgets choisis
@@ -48,7 +48,7 @@ Tokimy pose une petite couche de widgets sur votre bureau. Choisissez une horlog
 
 ## Installer
 
-Il faut **Hyprland**, **[Quickshell](https://quickshell.org) 0.3 ou plus**, **Python 3** avec **Pillow**, et les polices **Rubik** et **Material Symbols Rounded**. Le widget Agenda utilise aussi `python-icalendar` et `python-dateutil`. Les fonds animés utilisent `mpvpaper` et `ffmpeg`.
+Il faut **Hyprland**, **[Quickshell](https://quickshell.org) 0.3 ou plus**, **Python 3** avec **Pillow**, et les polices **Rubik** et **Material Symbols Rounded**. Le widget Agenda utilise aussi `python-icalendar` et `python-dateutil`. Les fonds animés utilisent `mpvpaper` et `ffmpeg`. Le visualiseur utilise `cava`.
 
 ```sh
 git clone https://github.com/elvisali029-boop/tokimy.git
@@ -74,6 +74,7 @@ Ensuite, ouvrez **Tokimy** depuis le menu des applications. Clic droit : affiche
 | **Météo** | Maintenant et les 3 prochains jours | [Open-Meteo](https://open-meteo.com), [MET Norway](https://api.met.no) en secours. Sans clé d'API |
 | **Système** | Processeur, mémoire, disque, température | Votre ordinateur |
 | **Musique** | Ce qui joue, avec la progression et, si vous les activez, les paroles qui suivent la chanson | Tout lecteur MPRIS. Paroles de [LRCLIB](https://lrclib.net), sans compte ; le titre, l'artiste, l'album et la durée y sont envoyés. Ou les vôtres : `Artiste - Titre.lrc` dans `~/.local/share/tokimy/paroles` |
+| **Visualiseur** | La musique monte du bas de l'écran, aux couleurs du fond, en dix styles : *Montagnes* translucides, *Aurore* boréale, voile de *Soie*, *Lucioles*, *Soleil* levant, *Reliefs*, et quatre plus simples en traits très fins : *Fil*, *Traits*, *Perles* et *Écho*. Il redescend quand rien ne joue | [cava](https://github.com/karlstav/cava), qui écoute la sortie du son, jamais le micro. Il ne tourne que quand un lecteur joue |
 | **Agenda** | Les événements de la semaine par jour, avec « dans 25 min » pour le prochain | Adresses iCal (« adresse secrète au format iCal » de Google Agenda, Nextcloud, Proton, Outlook, `webcal://`), fichiers `.ics`, ou [khal](https://github.com/pimutils/khal) |
 | **GitHub** | Vos contributions des 26 dernières semaines dans la couleur du widget, avec total, série et record | La page publique de votre profil. Sans jeton |
 | **Sorties anime** | Les prochains épisodes avec le temps restant, à votre heure | [AniList](https://anilist.co) |

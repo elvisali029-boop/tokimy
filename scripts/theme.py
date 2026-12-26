@@ -20,8 +20,10 @@ import unicodedata
 import urllib.parse
 from pathlib import Path
 
+VISUALISEURS = {"montagnes", "aurore", "soie", "lucioles", "soleil", "reliefs",
+                "fil", "traits", "perles", "echo"}
 TYPES = {"verrou", "verre", "geante", "empilee", "analogique", "mots", "anneau", "kanji",
-         "volets", "neon", "lcd", "led", "binaire", "terminal", "bauhaus", "contour", "editorial", "journee", "romaine", "orbites", "cote", "anime", "meteo", "systeme", "musique", "agenda", "github", "texte",
+         "volets", "neon", "lcd", "led", "binaire", "terminal", "bauhaus", "contour", "editorial", "journee", "romaine", "orbites", "cote", "anime", "meteo", "systeme", "musique", "visualiseur", "agenda", "github", "texte",
          "hud-meteo", "hud-taches", "hud-agenda", "hud-systeme", "hud-github",
          "hud-musique", "hud-horloge", "hud-degrade",
          "verre-meteo", "verre-musique", "verre-calendrier", "verre-compte", "verre-texte",
@@ -81,6 +83,9 @@ def nettoyer(widgets):
         if w["type"] == "hud-degrade":
             c = w.get("contenu")
             propres[-1]["contenu"] = c if isinstance(c, str) and DEGRADE.fullmatch(c) else "gauche"
+        if w["type"] == "visualiseur":
+            c = w.get("contenu")
+            propres[-1]["contenu"] = c if isinstance(c, str) and c in VISUALISEURS else "soie"
         if w["type"].startswith("verre-"):
             m = w.get("matiere")
             propres[-1]["matiere"] = m if isinstance(m, str) and MATIERE.fullmatch(m) else "clair"

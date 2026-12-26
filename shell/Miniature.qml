@@ -64,6 +64,8 @@ Rectangle {
                 if (l.programme) lier("icone", () => Tokimy.modele(l.modelData.type)?.icone ?? "");
                 lier("contenu", () => l.modelData.contenu ?? "");
                 // cartes en verre : leur matière, et leur place sur ce fond en petit pour le flouter
+                lier("choix", () => l.modelData.couleur);
+                lier("largeurEcran", () => m.width);
                 lier("matiere", () => l.modelData.matiere ?? "clair");
                 lier("place", () => Qt.rect(l.x, l.y, m.width, m.height));
             }

@@ -49,7 +49,7 @@ Item {
         }
     }
 
-    z: cfg.profondeur ? 1 : 3
+    z: cfg.type === "visualiseur" ? (cfg.profondeur ? 0 : 2.5) : cfg.profondeur ? 1 : 3 // le visualiseur, derrière les autres widgets
     width: vide.visible ? vide.width : contenu.width
     height: vide.visible ? vide.height : contenu.height
     x: dedans(parent.width * px, width, parent.width, ax)
@@ -82,6 +82,8 @@ Item {
             lier("intervalle", () => hote.cfg.intervalle);
             // cartes en verre : leur place à l'écran, pour flouter le bon morceau du fond d'écran
             lier("place", () => Qt.rect(hote.x, hote.y, hote.parent?.width ?? 0, hote.parent?.height ?? 0));
+            lier("choix", () => hote.cfg.couleur);
+            lier("largeurEcran", () => hote.parent?.width ?? 0);
             lier("matiere", () => hote.cfg.matiere ?? "clair");
             if (hote.cfg.type !== "perso")
                 lier("contenu", () => hote.cfg.contenu);

@@ -27,7 +27,7 @@ Tokimy is a small, friendly widget layer for your desktop. Pick a clock, drop a 
 ## Features
 
 - **21 clocks**: classic, stacked, analog, ring, in words, Japanese (vertical kanji), flip cards, flickering neon, seven-segment LCD, LED board, binary, terminal, Bauhaus dial, outline, serif editorial, day progress, Roman numerals, rings, side by side, and two inspired by the iOS 26 lock screen: *Liquid glass* (thick glass digits that bend and blur the wallpaper at their edges, with light reflections) and *Tall* (stretched digits for the depth effect)
-- **6 widgets**: weather, system, music, calendar, GitHub contributions, upcoming anime
+- **7 widgets**: weather, system, music, audio visualizer, calendar, GitHub contributions, upcoming anime
 - **Glass cards** in the spirit of macOS widgets: hourly weather, now playing with lyrics, month calendar, countdown and label. The wallpaper is truly blurred behind each card, in four materials: *clear*, *frosted*, *dark* or *tinted* with the wallpaper's colors. They also come in compact versions: weather, music and a countdown pill. Four gallery themes use them: **Liquide** (with the liquid glass clock), **Verre**, **Givre** and **Verre sombre**
 - **Your own widgets**: text, image or animated GIF, the output of a command, a conky config, or any QML file
 - **Depth effect**: a local AI cutout puts your wallpaper's subject in front of the widgets you choose
@@ -48,7 +48,7 @@ Tokimy is a small, friendly widget layer for your desktop. Pick a clock, drop a 
 
 ## Quick start
 
-You need **Hyprland**, **[Quickshell](https://quickshell.org) 0.3+**, **Python 3** with **Pillow**, and the **Rubik** and **Material Symbols Rounded** fonts. The calendar widget also uses `python-icalendar` and `python-dateutil`. Live wallpapers use `mpvpaper` and `ffmpeg`.
+You need **Hyprland**, **[Quickshell](https://quickshell.org) 0.3+**, **Python 3** with **Pillow**, and the **Rubik** and **Material Symbols Rounded** fonts. The calendar widget also uses `python-icalendar` and `python-dateutil`. Live wallpapers use `mpvpaper` and `ffmpeg`. The visualizer uses `cava`.
 
 ```sh
 git clone https://github.com/elvisali029-boop/tokimy.git
@@ -76,6 +76,7 @@ From now on, open **Tokimy** from your app launcher. Right-click it to show or h
 | **Weather** | Now and the next 3 days | [Open-Meteo](https://open-meteo.com), [MET Norway](https://api.met.no) as a fallback. No API key |
 | **System** | CPU, memory, disk, temperature | Your computer |
 | **Music** | What's playing, with progress and, if you turn them on, lyrics that follow the song | Any MPRIS player. Lyrics from [LRCLIB](https://lrclib.net), no account; the title, artist, album and length are sent there. Or your own `Artist - Title.lrc` in `~/.local/share/tokimy/paroles` |
+| **Visualizer** | The music rises from the bottom of the screen, in the colors of your wallpaper, in ten styles: see-through *Mountains*, *Aurora*, *Silk* threads, *Fireflies*, *Sunrise*, *Ridges*, and four simpler ones in very thin strokes: *Thread*, *Lines*, *Beads* and *Echo*. It sinks back when nothing plays | [cava](https://github.com/karlstav/cava), listening to the sound output, never the microphone. It only runs while a player is playing |
 | **Calendar** | This week's events by day, with "in 25 min" for the next one | iCal links (Google Calendar's *secret address in iCal format*, Nextcloud, Proton, Outlook, `webcal://`), `.ics` files, or [khal](https://github.com/pimutils/khal) |
 | **GitHub** | Your last 26 weeks of contributions in the widget's color, with total, streak and best streak | Your public profile page. No token |
 | **Upcoming anime** | Next episodes with time left, in your time zone | [AniList](https://anilist.co) |
