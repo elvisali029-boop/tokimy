@@ -36,7 +36,7 @@ DEGRADE = re.compile(r"(gauche|droite)( \d{2,4} (0(\.\d+)?|1))?")
 MATIERE = re.compile(r"clair|givre|sombre|teinte")
 COMPTE = re.compile(r"(\d{4}-)?(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])( [^\n]{1,60})?")
 NOM_QML = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\.qml")
-DEPOT = "https://github.com/elvisali029-boop/tokimy"
+DEPOT = "https://github.com/iro007dev/tokimy"
 MAX_OCTETS, MAX_WIDGETS = 256 * 1024, 40
 
 

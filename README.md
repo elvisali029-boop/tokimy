@@ -51,7 +51,7 @@ Tokimy is a small, friendly widget layer for your desktop. Pick a clock, drop a 
 You need **Hyprland**, **[Quickshell](https://quickshell.org) 0.3+**, **Python 3** with **Pillow**, and the **Rubik** and **Material Symbols Rounded** fonts. The calendar widget also uses `python-icalendar` and `python-dateutil`. Live wallpapers use `mpvpaper` and `ffmpeg`. The visualizer uses `cava`.
 
 ```sh
-git clone https://github.com/elvisali029-boop/tokimy.git
+git clone https://github.com/iro007dev/tokimy.git
 cd tokimy
 ./tokimy status      # shows what is missing
 ./tokimy installer   # adds Tokimy to your app menu and the `tokimy` command
@@ -226,7 +226,7 @@ Please keep Tokimy respectful of people's machines: nothing changes the desktop 
 
 ## Credits
 
-Created by [Iro007](https://elvisali029-boop.github.io/), with [all contributors](https://github.com/elvisali029-boop/tokimy/graphs/contributors).
+Created by [Iro007](https://iro007dev.github.io/), with [all contributors](https://github.com/iro007dev/tokimy/graphs/contributors).
 
 Built on [Quickshell](https://quickshell.org) and [Hyprland](https://hyprland.org). Cutout model: IS-Net, via [rembg](https://github.com/danielgatis/rembg). Weather: [Open-Meteo](https://open-meteo.com) and [MET Norway](https://api.met.no). Anime: [AniList](https://anilist.co). Screenshot photo: [Matterhorn at sunset](https://commons.wikimedia.org/wiki/File:Matterhorn_sunset_2016_%28Unsplash%29.jpg), CC0. Caelestia HUD screenshots: Atheon's wallpapers (an animated night city, and an astronaut [from wallhaven](https://wallhaven.cc/w/g8dm6e)); rights belong to their artists. Visualizer image: *Honkai: Star Rail* wallpaper, rights belong to its creators. The to-do, calendar, song and lyrics in them are made up for the demo.
 

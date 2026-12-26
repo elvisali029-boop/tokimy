@@ -46,7 +46,7 @@ from pathlib import Path
 COMMONS = "https://commons.wikimedia.org/w/api.php"
 TELECHARGEMENTS = "https://upload.wikimedia.org/"
 MINIATURES = ("https://thumb.wikimedia.org/", TELECHARGEMENTS)
-AGENT = {"User-Agent": "tokimy-widgets/0.1 (https://github.com/elvisali029-boop/tokimy)"}
+AGENT = {"User-Agent": "tokimy-widgets/0.1 (https://github.com/iro007dev/tokimy)"}
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "tokimy"
 VIDEOS = {".mp4", ".webm", ".mkv", ".mov", ".m4v", ".ogv"}
 FORMATS = {"video/webm": ".webm", "video/mp4": ".mp4", "video/ogg": ".ogv", "application/ogg": ".ogv"}
