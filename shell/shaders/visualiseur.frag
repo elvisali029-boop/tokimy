@@ -188,14 +188,16 @@ float fin(float d, float large) { return smoothstep(large * 0.5 + 0.6, large * 0
 float cotes(float x) { return smoothstep(1.0, 0.6, abs(x)); }
 // Un trait fin a besoin de plus de contraste : plus clair si la teinte est claire, plus foncé sinon
 vec3 net(vec3 c) { return dot(c, vec3(0.3, 0.6, 0.1)) > 0.42 ? mix(c, vec3(1.0), 0.32) : c * 0.82; }
-float ech() { return max(1.0, taille.y / 460.0); }
+float ech() { return max(1.0, taille.y / 680.0); }
+// Des traits longs même sur les notes moyennes
+float allonger(float n) { return pow(clamp(n, 0.0, 1.0), 0.75); }
 
 // Une seule ligne, qui respire avec la musique, et son écho très pâle
 vec4 fil(float x, float h) {
     vec4 s = vec4(0.0);
     for (int k = 1; k >= 0; k--) {
         float fk = float(k);
-        float y = 0.07 + 0.68 * niveau(x, fk) * mix(1.0, 0.8, x * x) + 0.012 * sin(x * 9.0 + temps * 1.3 + fk);
+        float y = 0.05 + 0.76 * allonger(niveau(x, fk)) * mix(1.0, 0.8, x * x) + 0.012 * sin(x * 9.0 + temps * 1.3 + fk);
         float pente = dFdx(y) * taille.y;
         float d = abs(h - y) * taille.y / sqrt(1.0 + pente * pente);
         vec3 c = degrade(abs(x) * 0.9 + 0.1 * fk);
@@ -211,8 +213,8 @@ vec4 traits(float x, float h) {
     vec4 s = vec4(0.0);
     float pas = 9.0 * ech(), px = x * taille.x * 0.5, i = floor(px / pas + 0.5);
     float cx = i * pas / (taille.x * 0.5);
-    float n = niveau(cx, 0.15) * (0.72 + 0.28 * bruit(abs(i) * 0.9 + temps * 1.6, 2.0));
-    float haut = 0.02 + 0.76 * n, t = clamp(h / haut, 0.0, 1.0);
+    float n = allonger(niveau(cx, 0.15)) * (0.72 + 0.28 * bruit(abs(i) * 0.9 + temps * 1.6, 2.0));
+    float haut = 0.03 + 0.85 * n, t = clamp(h / haut, 0.0, 1.0);
     float d = abs(px - i * pas);
     vec3 c = degrade(0.7 * abs(cx) + 0.3 * h);
     float corps = smoothstep(haut + 0.004, haut - 0.004, h) * (0.1 + 0.85 * t * t);
@@ -227,7 +229,7 @@ vec4 perles(float x, float h) {
     float pas = 18.0 * ech(), px = x * taille.x * 0.5, i = floor(px / pas + 0.5);
     float cx = i * pas / (taille.x * 0.5);
     float vie = 0.8 + 0.2 * bruit(abs(i) * 0.8 + temps * 1.1, 5.0);
-    float y = 0.035 + 0.72 * niveau(cx, 0.45) * vie;
+    float y = 0.03 + 0.82 * allonger(niveau(cx, 0.45)) * vie;
     float dx = abs(px - i * pas), dy = (h - y) * taille.y, d = length(vec2(dx, dy));
     vec3 c = degrade(0.8 * abs(cx) + 0.2 * y);
     float force = cotes(cx);
@@ -242,8 +244,8 @@ vec4 echo(float x, float h) {
     vec4 s = vec4(0.0);
     float pas = 6.0 * ech(), px = x * taille.x * 0.5, i = floor(px / pas + 0.5);
     float cx = i * pas / (taille.x * 0.5), axe = 0.32;
-    float n = niveau(cx, 0.1) * (0.45 + 0.55 * bruit(abs(i) * 1.7 + temps * 2.0, 7.0));
-    float moitie = 0.006 + 0.31 * n, dh = abs(h - axe), t = dh / moitie;
+    float n = allonger(niveau(cx, 0.1)) * (0.45 + 0.55 * bruit(abs(i) * 1.7 + temps * 2.0, 7.0));
+    float moitie = 0.006 + 0.32 * n, dh = abs(h - axe), t = dh / moitie;
     vec3 c = degrade(abs(cx));
     // le bas est plus pâle, comme un reflet
     float force = cotes(cx) * (h < axe ? 0.5 : 0.95);

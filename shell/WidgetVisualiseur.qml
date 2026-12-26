@@ -37,7 +37,7 @@ Item {
     readonly property int numero: Math.max(0, Tokimy.stylesVisualiseur.findIndex(s => s.id === contenu))
 
     width: largeurEcran || 1920 * u
-    height: 460 * u
+    height: (numero > 5 ? 680 : 460) * u // les traits fins montent plus haut
 
     // Surgit du bas quand la musique commence, y redescend quand elle s'arrête
     property real montee: Tokimy.edition || (Tokimy.lecteur?.isPlaying ?? false) ? 1 : 0
