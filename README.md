@@ -81,6 +81,10 @@ From now on, open **Tokimy** from your app launcher. Right-click it to show or h
 | **GitHub** | Your last 26 weeks of contributions in the widget's color, with total, streak and best streak | Your public profile page. No token |
 | **Upcoming anime** | Next episodes with time left, in your time zone | [AniList](https://anilist.co) |
 
+![The Silk visualizer at the foot of the Matterhorn, below the clock, then the nine other styles as thumbnails](captures/visualiseur.jpg)
+
+*The visualizer: **Silk** at full size, then Mountains, Aurora, Fireflies, Sunrise, Ridges, Thread, Lines, Beads and Echo.*
+
 The **glass cards** (*Glass cards* section in *Widgets*) use the same sources: Open-Meteo weather with the next five hours, the MPRIS player, and LRCLIB lyrics if you turn them on. The **countdown** takes a name and a date: without a year ("12/25"), it starts again every year. Pick each card's material in the editor; on an animated wallpaper, the glass isn't blurred but gets a stronger veil.
 
 The calendar handles recurring events, skipped and moved occurrences, and time zones, and keeps the last state when you're offline.
